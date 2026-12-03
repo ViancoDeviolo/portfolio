@@ -49,7 +49,7 @@ const nextOf = (i: number) =>
     position: absolute;
     top: 0;
     left: 0;
-    color: var(--c-ink);
+    color: var(--c-text);
     transform-origin: center;
   }
 
@@ -64,19 +64,19 @@ const nextOf = (i: number) =>
     fill: currentColor;
   }
 
-  /* Tela 04 (contato, fundo profundo): amarelo, laranja ou claro; o anel de foco acompanha a cor. */
-  .critters :global([data-ink='mao']) {
-    --accent: var(--c-mao);
-    color: var(--c-mao);
+  /* Tinta de cada bichinho (paleta P02); o anel de foco acompanha a cor. */
+  .critters :global([data-ink='action']) {
+    --accent: var(--c-action);
+    color: var(--c-action);
   }
 
-  .critters :global([data-ink='ia']) {
-    --accent: var(--c-ia);
-    color: var(--c-ia);
+  .critters :global([data-ink='brand-text']) {
+    --accent: var(--c-brand-text);
+    color: var(--c-brand-text);
   }
 
-  .critters :global([data-ink='paper']) {
-    --accent: var(--c-paper);
-    color: var(--c-paper);
+  .critters :global([data-ink='text']) {
+    --accent: var(--c-text);
+    color: var(--c-text);
   }
 </style>

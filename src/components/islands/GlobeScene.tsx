@@ -12,6 +12,7 @@ const SPIN = 0.08; // rad/s: uma volta a cada ~80 s, devagar
 const STAGGER = 0.35; // fração da passagem em que as partículas saem em tempos diferentes (o globo "se desmonta")
 const FRAME_STEP = 12; // px entre os pontos da moldura
 const DOT_FRAME = 5; // px
+const GLOBE_ALPHA = 0.55; // o globo da capa não briga com o texto (igual ao estático)
 const DOT_GLOBE = 0.022; // × raio, ponto da frente do globo
 const ease = gsap.parseEase('power3.inOut'); // movimento na tela: entra e sai devagar
 
@@ -19,10 +20,11 @@ type Stop = { name: string; el: Element; frame: boolean };
 
 const vertexShader = /* glsl */ `
   uniform float uSize;
+  uniform float uAlpha; // 0,55 no globo da capa, 1 na moldura
   varying float vAlpha;
   void main() {
     float d = position.z * 0.5 + 0.5; // 0 atrás, 1 na frente
-    vAlpha = 0.2 + 0.8 * d;
+    vAlpha = (0.2 + 0.8 * d) * uAlpha;
     gl_PointSize = uSize * (0.45 + 0.55 * d);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, 0.0, 1.0);
   }
@@ -31,7 +33,7 @@ const fragmentShader = /* glsl */ `
   varying float vAlpha;
   void main() {
     if (length(gl_PointCoord - 0.5) > 0.5) discard;
-    gl_FragColor = vec4(0.0588, 0.0588, 0.0627, vAlpha); // #0f0f10
+    gl_FragColor = vec4(0.486, 0.227, 0.929, vAlpha); // #7c3aed
   }
 `;
 
@@ -70,7 +72,7 @@ function Particles() {
     return g;
   }, [n]);
   const material = useMemo(
-    () => new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { uSize: { value: 4 } }, transparent: true, depthTest: false, depthWrite: false }),
+    () => new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { uSize: { value: 4 }, uAlpha: { value: 0.55 } }, transparent: true, depthTest: false, depthWrite: false }),
     [],
   );
   const frames = useRef(new Map<string, Float32Array>());
@@ -99,12 +101,12 @@ function Particles() {
     const cy = size.height / 2 - (r.top + r.height / 2);
     if (!stop.frame) {
       const R = (Math.min(r.width, r.height) / 2) * IN_BOX;
-      return { cx, cy, R, dot: R * DOT_GLOBE, pts: null };
+      return { cx, cy, R, dot: R * DOT_GLOBE, alpha: GLOBE_ALPHA, pts: null };
     }
     const key = `${Math.round(r.width)}x${Math.round(r.height)}`;
     let pts = frames.current.get(key);
     if (!pts) frames.current.set(key, (pts = frameTargets(r.width - 4, r.height - 4, FRAME_STEP)));
-    return { cx, cy, R: 0, dot: DOT_FRAME, pts };
+    return { cx, cy, R: 0, dot: DOT_FRAME, alpha: 1, pts };
   };
 
   useFrame((_, delta) => {
@@ -143,6 +145,7 @@ function Particles() {
     geometry.attributes.position.needsUpdate = true;
     const te = ease(t);
     material.uniforms.uSize.value = MathUtils.lerp(A.dot, B.dot, te) * viewport.dpr;
+    material.uniforms.uAlpha.value = MathUtils.lerp(A.alpha, B.alpha, te);
 
     // Estado nomeado (hero, frame:<id>) e a moldura que as partículas ocupam.
     const cur = stops[te < 0.5 ? from : to];

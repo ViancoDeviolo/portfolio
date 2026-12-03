@@ -79,6 +79,28 @@ test('movimento reduzido: sem canvas, globo estático visível', async ({ page }
   await staysStatic(page);
 });
 
+test('movimento reduzido: globo na cor da marca e molduras pontilhadas em --c-brand', async ({ page }, info) => {
+  test.skip(noWebgl(info.project.name));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await staysStatic(page);
+  await expect(page.locator('[data-hero] [data-globe-static]')).toHaveCSS('color', 'rgb(124, 58, 237)');
+  for (const f of await page.locator('[data-media-frame]').all()) {
+    await expect(f).toHaveCSS('border-top-style', 'dotted');
+    await expect(f).toHaveCSS('border-top-color', 'rgb(124, 58, 237)');
+  }
+});
+
+test('cena viva: o estado passa por hero e frame:<id> ao rolar', async ({ page }, info) => {
+  test.skip(noWebgl(info.project.name));
+  await page.goto('/');
+  if (!(await webgl2(page))) return assertStatic(page);
+  await interact(page);
+  await expect(page.locator('html')).toHaveAttribute('data-globe-live', '', { timeout: 15_000 });
+  await expect(page.locator('html')).toHaveAttribute('data-globe-state', 'hero');
+  await toFrame(page);
+  await expect(page.locator('html')).toHaveAttribute('data-globe-state', /^frame:[a-z-]+$/);
+});
+
 test('sem WebGL: sem canvas, globo estático visível', async ({ page }, info) => {
   test.skip(!noWebgl(info.project.name));
   await staysStatic(page);
@@ -152,7 +174,7 @@ test('a página escurece até o preto antes da tela 06, sem cobrir texto da 05',
   const [last, d, c] = [await box('#workflow .evolution'), await box('#workflow [data-dusk]'), await box('#contact')];
   expect(d.y).toBeGreaterThanOrEqual(last.y + last.height);
   expect(Math.abs(d.y + d.height - c.y)).toBeLessThan(1);
-  expect(await dusk.evaluate((e) => getComputedStyle(e).backgroundImage)).toMatch(/linear-gradient\(.*rgb\(15, 15, 16\)\)$/);
+  expect(await dusk.evaluate((e) => getComputedStyle(e).backgroundImage)).toMatch(/linear-gradient\(.*rgb\(6, 5, 9\)\)$/);
   // com a tabela à vista e a faixa entrando, o centro da tabela continua sendo a tabela
   await dusk.evaluate((e) => scrollTo({ top: scrollY + e.getBoundingClientRect().top - innerHeight / 2, behavior: 'instant' }));
   const hit = await page.locator('#workflow .evolution').evaluate((t) => {

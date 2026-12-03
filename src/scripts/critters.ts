@@ -12,7 +12,7 @@ const FOLLOW = 320; // o de projeto só segue um cursor que chegou perto
 const FRAME_MS = 300;
 const MAX_DT = 0.05; // aba que volta do fundo não teletransporta ninguém
 const EDGE = 4; // no toque, encostado na borda
-const INKS = ['mao', 'ia', 'paper']; // tela 04 (contato, fundo profundo)
+const INKS = ['action', 'brand-text', 'text']; // paleta P02: nunca o roxo da marca, que some em sprite pequeno
 
 type Live = Critter & {
   el: HTMLElement;
@@ -60,7 +60,7 @@ export function start(layer: HTMLElement) {
       const el = document.createElement(kind === 'projeto' ? 'a' : 'span');
       el.dataset.critter = '';
       el.dataset.kind = kind;
-      if (stage.id === 'contact') el.dataset.ink = INKS[(i + j) % INKS.length];
+      el.dataset.ink = INKS[(i + j) % INKS.length];
       if (kind === 'projeto') {
         (el as HTMLAnchorElement).href = `#p-${pid}`;
         el.tabIndex = -1; // só mouse/toque: o teclado chega a cada projeto pela esfera e pelas seções
