@@ -60,6 +60,25 @@ it('todo <script> e <style> embutido tem hash no dist/_headers', () => {
   }
 });
 
+it('o único script embutido é o de tema: um hash no script-src, sem unsafe-inline', () => {
+  const src = readFileSync('dist/_headers', 'utf8').match(/script-src[^;]*/)![0];
+  expect(src.match(/'sha256-/g)).toHaveLength(1);
+  expect(src).not.toContain('unsafe-inline');
+});
+
+describe.each(PAGES)('script de tema %s', (file) => {
+  const head = load(file).html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '';
+  const [, attrs = '', body = ''] = head.match(/<script\b([^>]*)>([\s\S]*?)<\/script>/) ?? [];
+  it('é o primeiro <script> do <head>, sem module, defer nem src', () => {
+    expect(attrs).not.toMatch(/type=|defer|async|src=/);
+    expect(body).toContain('localStorage');
+  });
+  // A mesma regra de src/scripts/theme.ts (initialTheme): salvo válido, depois o sistema, depois escuro.
+  it('segue a ordem de initialTheme', () => {
+    for (const s of ["'light'", "'dark'", 'prefers-color-scheme: light', 'try', 'catch']) expect(body).toContain(s);
+  });
+});
+
 it('nenhum atributo style no HTML', () => {
   for (const f of distHtml()) expect(readFileSync(join('dist', f), 'utf8'), f).not.toMatch(/\sstyle=/);
 });

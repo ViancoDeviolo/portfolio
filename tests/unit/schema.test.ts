@@ -77,7 +77,7 @@ describe('siteSchema: telas novas', () => {
     studyingNow: [L], about: L,
     ui: {
       next: L, seeProjects: L, result: L, blocks: { asked: L, aiDid: L, iDecided: L }, noAi: L,
-      request: L, answerOf: L, highlight: L, evolution: { title: L, before: L, after: L }, studying: L, cv: L, footerNote: L, navLabel: L,
+      request: L, answerOf: L, highlight: L, evolution: { title: L, before: L, after: L }, studying: L, cv: L, footerNote: L, navLabel: L, lightMode: L,
     },
     contact: { emailUser: 'a', emailDomain: 'b.c', linkedin: 'https://a.b', github: 'https://a.b' },
     statusLabels: { concluido: L, 'em-evolucao': L, 'em-desenvolvimento': L },

@@ -31,8 +31,9 @@ describe('páginas legais', () => {
     expect($('h1').length).toBe(1);
     expect($('html').attr('lang')).toBe(langOf(f) === 'pt' ? 'pt-BR' : 'en');
     for (const a of $('a[href]').nodes.filter((n) => /^https?:/.test(n.attrs.href))) expect(a.attrs.rel).toBe('noopener noreferrer');
-    // <style> embutido só com hash na CSP (security.test.ts); atributo style e script embutido, nunca.
-    expect($.html).not.toMatch(/\sstyle\s*=|<script\b(?![^>]*\bsrc=)/i);
+    // <style> embutido só com hash na CSP (security.test.ts); atributo style, nunca; script embutido, só o de tema (security.test.ts).
+    expect($.html).not.toMatch(/\sstyle\s*=/i);
+    expect($.html.match(/<script\b(?![^>]*\bsrc=)/gi)).toHaveLength(1);
   });
 
   it.each(['privacidade/index.html', 'en/privacy/index.html'])('%s: contato sem endereço completo no HTML', (f) => {

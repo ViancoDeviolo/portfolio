@@ -4,8 +4,10 @@ import { test, expect } from '@playwright/test';
 // O preview não aplica o _headers do Cloudflare: injeta a CSP real, com os hashes (dist/_headers), nas respostas HTML e exige zero violações.
 const csp = readFileSync('dist/_headers', 'utf8').match(/Content-Security-Policy:\s*(.+)/)![1].trim();
 
+for (const colorScheme of ['light', 'dark'] as const)
 for (const path of ['/', '/en/privacy/']) {
-  test(`CSP sem violações em ${path}`, async ({ page }) => {
+  test(`CSP sem violações em ${path} (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
     const problems: string[] = [];
     page.on('console', (m) => /content security policy|refused to/i.test(m.text()) && problems.push(m.text()));
     page.on('pageerror', (e) => problems.push(e.message));

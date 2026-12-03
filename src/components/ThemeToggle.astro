@@ -1,0 +1,133 @@
+---
+const { label } = Astro.props as { label: string };
+// O rótulo não muda ("Modo claro"); o aria-pressed diz se está ligado. O script do <head> já pôs o data-theme.
+---
+<button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label={label}>
+  <span class="knob sun">
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="2.75" />
+      <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06" />
+    </svg>
+  </span>
+  <span class="knob moon">
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M13 9.6A5.5 5.5 0 1 1 6.4 3a4.5 4.5 0 0 0 6.6 6.6Z" />
+    </svg>
+  </span>
+</button>
+
+<style>
+  .theme-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.1875rem;
+    border: 1.5px solid var(--c-text);
+    border-radius: 999px;
+    background: none;
+    color: var(--c-text);
+    cursor: pointer;
+    transition: transform var(--dur-press) var(--ease-out);
+  }
+
+  /* A pílula tem ~36 px; a área de toque vai até os 44 px de --target nos dois eixos (o botão compacto é menor que isso). */
+  .theme-toggle::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, var(--target));
+    height: max(100%, var(--target));
+    translate: -50% -50%;
+  }
+
+  .theme-toggle:active {
+    transform: scale(0.97);
+  }
+
+  .knob {
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 999px;
+  }
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* O botão cheio é o tema atual. Troca instantânea: sem transição de cor. */
+  :global(:root[data-theme='light']) .sun,
+  :global(:root[data-theme='dark']) .moon {
+    background: var(--c-text);
+    color: var(--c-bg);
+  }
+
+  /* Tela estreita (320 px com fonte a 200%): só o ícone do tema atual, para o nome e o PT / EN caberem na linha. */
+  @media (max-width: 29.99rem) {
+    .theme-toggle {
+      padding: 0;
+      border: 0;
+    }
+
+    .knob {
+      display: none;
+      width: min(1.625rem, 8vw); /* com a fonte a 200% o ícone não cresce além disso: o PT / EN precisa da largura */
+      height: min(1.625rem, 8vw);
+    }
+
+    svg {
+      width: min(0.875rem, 4.5vw);
+      height: min(0.875rem, 4.5vw);
+    }
+
+    :global(:root[data-theme='light']) .sun,
+    :global(:root[data-theme='dark']) .moon {
+      display: grid;
+    }
+  }
+
+  /* Sem JS não há data-theme: o site segue o sistema e o botão some. */
+  :global(:root:not([data-theme])) .theme-toggle {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-toggle:active {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  import type { Theme } from '../scripts/theme';
+
+  const html = document.documentElement;
+  const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+
+  // aria-pressed e a cor da barra do navegador (theme-color) seguem o tema; a cor vem do --c-bg já resolvido.
+  const sync = () => {
+    btn?.setAttribute('aria-pressed', String(html.dataset.theme === 'light'));
+    const bg = getComputedStyle(html).getPropertyValue('--c-bg').trim();
+    for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.setAttribute('content', bg);
+  };
+
+  btn?.addEventListener('click', () => {
+    const next: Theme = html.dataset.theme === 'light' ? 'dark' : 'light';
+    html.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      // armazenamento bloqueado: a troca vale só para esta página
+    }
+    sync();
+  });
+  sync();
+</script>

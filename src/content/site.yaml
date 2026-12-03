@@ -96,6 +96,7 @@ site:
     cv: { pt: Currículo em PDF, en: Résumé (PDF) }
     footerNote: { pt: portfólio vivo, en: living portfolio }
     navLabel: { pt: Seções, en: Sections }
+    lightMode: { pt: Modo claro, en: Light mode }
   statusLabels:
     concluido: { pt: Concluído, en: Completed }
     em-evolucao: { pt: Em evolução, en: Evolving }

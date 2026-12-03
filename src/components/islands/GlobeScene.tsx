@@ -41,7 +41,11 @@ const fragmentShader = /* glsl */ `
 /** A cor da marca no tema atual, como está no CSS. */
 export const readBrand = (): string => getComputedStyle(document.documentElement).getPropertyValue('--c-brand').trim();
 // O shader escreve a cor crua, sem conversão de espaço de cor: ler o hex como linear guarda os números do sRGB.
-const brandColor = () => new Color().setStyle(readBrand(), LinearSRGBColorSpace);
+// Token vazio (CSS ainda não aplicado) mantém a cor que já estava.
+const paintBrand = (c: Color) => {
+  const brand = readBrand();
+  return brand ? c.setStyle(brand, LinearSRGBColorSpace) : c;
+};
 
 // shortcut: o R3F 9.8 ainda cria um THREE.Clock, obsoleto desde o three r183; cala só esse aviso
 // (os outros seguem para o console). Remover quando o R3F passar a usar THREE.Timer.
@@ -78,10 +82,17 @@ function Particles() {
     return g;
   }, [n]);
   const material = useMemo(
-    () => new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { uSize: { value: 4 }, uAlpha: { value: GLOBE_ALPHA }, uColor: { value: brandColor() } }, transparent: true, depthTest: false, depthWrite: false }),
+    () => new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { uSize: { value: 4 }, uAlpha: { value: GLOBE_ALPHA }, uColor: { value: paintBrand(new Color()) } }, transparent: true, depthTest: false, depthWrite: false }),
     [],
   );
   const frames = useRef(new Map<string, Float32Array>());
+
+  // O botão de tema troca o data-theme do <html>: o globo relê a cor da marca sem recarregar.
+  useEffect(() => {
+    const mo = new MutationObserver(() => paintBrand(material.uniforms.uColor.value));
+    mo.observe(html, { attributeFilter: ['data-theme'] });
+    return () => mo.disconnect();
+  }, [material]);
 
   const s = useRef({ angle: 0, yaw: 0, tilt: TILT, mx: 0, my: 0, u: -1, state: '', frameEl: null as Element | null });
 
