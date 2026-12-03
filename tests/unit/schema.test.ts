@@ -51,6 +51,17 @@ describe('projectSchema', () => {
   });
 });
 
+describe('asked', () => {
+  it('é opcional no lado IA e, quando presente, exige PT e EN com texto', () => {
+    expect(projectSchema.safeParse(validIa()).success).toBe(true);
+    const r = projectSchema.safeParse({ ...validIa(), asked: { pt: 'Pedi X', en: 'I asked X' } });
+    expect(r.success && r.data.side === 'ia' && r.data.asked?.pt).toBe('Pedi X');
+    bad({ ...validIa(), asked: { pt: '', en: 'x' } });
+    bad({ ...validIa(), asked: { pt: '  ', en: 'x' } });
+    bad({ ...validIa(), asked: { pt: 'x' } });
+  });
+});
+
 describe('lastChange', () => {
   it('é opcional e exige PT e EN quando presente', () => {
     expect(projectSchema.safeParse(validIa()).success).toBe(true);
@@ -61,17 +72,16 @@ describe('lastChange', () => {
 
 describe('siteSchema: telas novas', () => {
   const site = () => ({
-    name: 'x', tagline: L, heroAlt: { casual: L, terno: L }, heroBadge: L,
-    sections: Object.fromEntries(['living', 'ai', 'fundamentals', 'workflow', 'contact'].map((k) => [k, { kicker: L, title: L }])),
+    name: 'x', tagline: L, heroBadge: L, concept: { lead: L, em: L, tail: L }, heroFoot: [L, L, L],
+    sections: Object.fromEntries(['projects', 'workflow', 'contact'].map((k) => [k, { kicker: L, title: L }])),
     studyingNow: [L], about: L,
     ui: {
-      legend: { mao: L, ia: L }, next: L, result: L, codeBy: L, nextCard: { kicker: L, title: L, body: L },
+      next: L, seeProjects: L, result: L, blocks: { asked: L, aiDid: L, iDecided: L }, noAi: L,
       request: L, answerOf: L, highlight: L, evolution: { title: L, before: L, after: L }, studying: L, cv: L, footerNote: L, navLabel: L,
     },
     contact: { emailUser: 'a', emailDomain: 'b.c', linkedin: 'https://a.b', github: 'https://a.b' },
     statusLabels: { concluido: L, 'em-evolucao': L, 'em-desenvolvimento': L },
-    heroLabels: { mao: { title: L, sub: L }, ia: { title: L, sub: L } },
-    nav: [{ id: 'ai', label: L }],
+    nav: [{ id: 'projects', label: L }],
     method: [L, L, L],
     comparison: { prompt: L, answers: [{ ai: 'Gemini', excerpt: L }, { ai: 'Copilot', excerpt: L }, { ai: 'GPT', excerpt: L }] },
     evolution: [{ label: L, before: L, after: L }],
@@ -85,8 +95,18 @@ describe('siteSchema: telas novas', () => {
     badSite({ ...s, comparison: { ...s.comparison, answers: [{ ai: 'Bard', excerpt: L }] } });
     badSite({ ...s, comparison: { ...s.comparison, answers: [{ ai: 'GPT', excerpt: L }, { ai: 'GPT', excerpt: L }] } });
   });
+  it('exige os rótulos dos três blocos e o texto de "sem IA"', () => {
+    const s = site();
+    badSite({ ...s, ui: { ...s.ui, noAi: undefined } });
+    badSite({ ...s, ui: { ...s.ui, blocks: { asked: L, aiDid: L } } });
+    badSite({ ...s, nav: [{ id: 'ai', label: L }] });
+  });
   it('rejeita method com 2 itens e evolution vazia', () => {
     badSite({ ...site(), method: [L, L] });
     badSite({ ...site(), evolution: [] });
+  });
+  it('capa: exige concept completo e heroFoot com 3 itens', () => {
+    badSite({ ...site(), heroFoot: [L, L] });
+    badSite({ ...site(), concept: { lead: L, tail: L } });
   });
 });

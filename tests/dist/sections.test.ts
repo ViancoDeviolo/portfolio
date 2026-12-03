@@ -1,12 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml'; // transitiva (vem com o Astro)
-import { ids, load, text } from './html';
+import { ids, load } from './html';
 import { SECTION_IDS } from '../../src/lib/i18n';
 
 const site = parse(readFileSync('src/content/site.yaml', 'utf8')).site;
-const snippet = readFileSync('src/content/snippets/calculadora-ideiaV1.py', 'utf8');
 const AIS = ['Claude', 'GPT', 'Gemini', 'Copilot'] as const;
+
+const ABOUT = {
+  pt: 'Estou em transição de carreira para tecnologia. Curso Engenharia de Computação na UniFECAF, com formatura prevista para 2027, e busco um estágio em desenvolvimento para começar essa nova fase.',
+  en: "I'm transitioning into a career in tech. I study Computer Engineering at UniFECAF, graduating in 2027, and I'm looking for a software development internship to start this new chapter.",
+};
 
 describe.each([
   ['index.html', 'pt', '/lucas-cruz-cv.pdf', 'lucascruzcorp [arroba] gmail.com'],
@@ -15,30 +19,20 @@ describe.each([
   const $ = load(file);
 
   it('telas na ordem de SECTION_IDS, cada uma com h2; sem Stack nem Sobre', () => {
-    expect(ids($('main > section'))).toEqual(['top', ...SECTION_IDS]);
+    expect(ids($('main > section'))).toEqual(['top', 'projects', 'workflow', 'contact']);
     for (const id of SECTION_IDS) expect($(`section#${id} h2`).length, id).toBeGreaterThan(0);
     expect($('#stack').length).toBe(0);
     expect($('#about').length).toBe(0);
   });
 
-  it('tela 03 mostra a introdução logo abaixo do título', () => {
-    expect($('#ai p.ai-intro').text()).toBe(site.sections.ai.intro[lang]);
+  it('navegação aponta para Projetos, Como eu uso IA e Contato', () => {
+    const nav = $('header nav a');
+    expect(nav.nodes.map((a) => a.attrs.href.replace(/^.*#/, '#'))).toEqual(['#projects', '#workflow', '#contact']);
+    const labels = { pt: ['Projetos', 'Como eu uso IA', 'Contato'], en: ['Projects', 'How I use AI', 'Contact'] }[lang];
+    expect(nav.text()).toBe(labels.join(' '));
   });
 
-  it('navegação aponta para Projetos (#living), Como eu uso IA, Fundamentos e Contato', () => {
-    const hrefs = $('header nav a').nodes.map((a) => a.attrs.href.replace(/^.*#/, '#'));
-    expect(hrefs).toEqual(['#living', '#workflow', '#fundamentals', '#contact']);
-  });
-
-  it('tela 04 mostra o snippet inteiro, sem edição', () => {
-    expect($('#fundamentals pre').length).toBe(1);
-    expect($('#fundamentals pre').text()).toBe(text(snippet));
-    // quebras de linha preservadas: o <pre> traz o arquivo tal como está
-    const raw = $.html.match(/<pre[^>]*data-snippet[^>]*>([\s\S]*?)<\/pre>/)?.[1] ?? '';
-    expect(raw.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')).toBe(snippet.trimEnd());
-  });
-
-  it('tela 05: método, pedido, respostas reais e evolução; nenhuma IA sem resposta', () => {
+  it('tela 03: método, pedido, respostas reais e evolução; nenhuma IA sem resposta', () => {
     const wf = $('#workflow').text();
     expect($('#workflow ol.method > li').length).toBe(3);
     for (const m of site.method) expect(wf).toContain(m[lang]);
@@ -51,11 +45,26 @@ describe.each([
     expect($('#workflow img').length).toBe(0);
   });
 
-  it('tela 06: estudando agora e o texto curto sobre mim', () => {
+  it('tela 04: estudando agora e o texto curto sobre mim', () => {
     const c = $('#contact').text();
     expect(site.studyingNow).toHaveLength(3);
     for (const s of site.studyingNow) expect(c).toContain(s[lang]);
     expect(c).toContain(site.about[lang]);
+    expect(site.about[lang]).toBe(ABOUT[lang]);
+    expect(c).not.toContain('MAPFRE');
+  });
+
+  it('tela 04: fundo profundo, título Vamos/conversar e botões na ordem', () => {
+    expect($('#contact').attr('data-tone')).toBe('deep');
+    expect($('#contact h2 span.t-mao').text()).toBe(lang === 'pt' ? 'Vamos' : "Let's");
+    expect($('#contact h2 span.t-ia').text()).toBe(lang === 'pt' ? 'conversar.' : 'talk.');
+    const btns = $('#contact .actions a.btn');
+    expect(btns.length).toBe(2);
+    expect(btns.nodes[0].attrs.href).toContain('linkedin.com');
+    expect(btns.nodes[0].attrs.class).toBe('btn primary');
+    expect(btns.nodes[1].attrs.href).toContain('github.com');
+    expect(btns.nodes[1].attrs.class).toBe('btn outline-brand');
+    expect($('#contact .actions span.mail').length).toBe(1);
   });
 
   it('e-mail sem literal no HTML', () => {

@@ -4,38 +4,24 @@ site:
   tagline:
     pt: Backend em Java e Python. Construo com IA e sei fazer sem ela.
     en: Backend in Java and Python. I build with AI, and I can build without it.
-  heroAlt:
-    casual:
-      pt: Lucas de perfil, de braços cruzados, com camiseta preta e calça jeans
-      en: Lucas in profile, arms crossed, wearing a black T-shirt and jeans
-    terno:
-      pt: Lucas de perfil, de braços cruzados, com terno bege e camisa branca
-      en: Lucas in profile, arms crossed, wearing a beige suit and a white shirt
   heroBadge: { pt: 'portfólio vivo · projetos em evolução', en: 'living portfolio · projects in progress' }
+  concept:
+    lead: { pt: 'Engenharia de software. Em cada projeto:', en: 'Software engineering. In every project:' }
+    em: { pt: o que eu pedi à IA, en: what I asked the AI }
+    tail: { pt: ', o que ela fez e o que eu decidi.', en: ', what it did and what I decided.' }
+  heroFoot:
+    - { pt: Java · Python · SQL, en: Java · Python · SQL }
+    - { pt: Claude · GPT · Gemini · Copilot, en: Claude · GPT · Gemini · Copilot }
+    - { pt: Em busca de estágio, en: Looking for an internship }
   sections:
-    living:
-      kicker: { pt: 02 · Portfólio vivo, en: 02 · Living portfolio }
-      title: { pt: Sempre / em obra., en: Always / under construction. }
-      intro:
-        pt: Cada ponto é um projeto. Os concluídos continuam recebendo melhorias.
-        en: Each dot is a project. The finished ones keep getting improvements.
-    ai:
-      kicker: { pt: '03', en: '03' }
-      title: { pt: Engenharia de IA, en: AI engineering }
-      intro:
-        pt: Em cada projeto, o que a IA fez e o que eu decidi.
-        en: For each project, what the AI did and what I decided.
-    fundamentals:
-      kicker: { pt: 04 · Fundamentos, en: 04 · Fundamentals }
-      title: { pt: à mão., en: by hand. }
-      intro:
-        pt: Projetos feitos à mão, para mostrar a base por baixo do resto.
-        en: Projects built by hand, to show the groundwork under everything else.
+    projects:
+      kicker: { pt: 02 · Projetos, en: 02 · Projects }
+      title: { pt: Projetos, en: Projects }
     workflow:
-      kicker: { pt: 05 · Como eu uso IA, en: 05 · How I use AI }
+      kicker: { pt: 03 · Como eu uso IA, en: 03 · How I use AI }
       title: { pt: Quatro / respostas., en: Four / answers. }
     contact:
-      kicker: { pt: 06 · Contato, en: 06 · Contact }
+      kicker: { pt: 04 · Contato, en: 04 · Contact }
       title: { pt: Vamos / conversar., en: "Let's / talk." }
   studyingNow:
     - pt: Fundamentos de Java e Python do zero.
@@ -45,19 +31,11 @@ site:
     - pt: Oracle Agentic AI Foundations.
       en: Oracle Agentic AI Foundations.
   about:
-    pt: Estou em transição de carreira para tecnologia. Curso Engenharia de Computação na UniFECAF, com formatura prevista para 2027, e trago da MAPFRE a experiência de entender processos e resolver problemas de ponta a ponta. Busco um estágio em desenvolvimento para começar essa nova fase.
-    en: I'm transitioning into a career in tech. I study Computer Engineering at UniFECAF, graduating in 2027, and I bring from MAPFRE the experience of understanding processes and solving problems end to end. I'm looking for a software development internship to start this new chapter.
-  heroLabels:
-    mao:
-      title: { pt: Fundamentos, en: Fundamentals }
-      sub: { pt: construídos sem atalho, en: built without shortcuts }
-    ia:
-      title: { pt: Engenharia de IA, en: AI engineering }
-      sub: { pt: 'prompt, orquestração e revisão', en: 'prompt, orchestration and review' }
+    pt: Estou em transição de carreira para tecnologia. Curso Engenharia de Computação na UniFECAF, com formatura prevista para 2027, e busco um estágio em desenvolvimento para começar essa nova fase.
+    en: I'm transitioning into a career in tech. I study Computer Engineering at UniFECAF, graduating in 2027, and I'm looking for a software development internship to start this new chapter.
   nav:
-    - { id: living, label: { pt: Projetos, en: Projects } }
+    - { id: projects, label: { pt: Projetos, en: Projects } }
     - { id: workflow, label: { pt: Como eu uso IA, en: How I use AI } }
-    - { id: fundamentals, label: { pt: Fundamentos, en: Fundamentals } }
     - { id: contact, label: { pt: Contato, en: Contact } }
   method:
     - pt: Escrevo o pedido com contexto, regras e formato.
@@ -99,16 +77,14 @@ site:
     linkedin: https://www.linkedin.com/in/lucas-alves-cruz/
     github: https://github.com/ViancoDeviolo
   ui:
-    legend:
-      mao: { pt: feito à mão, en: built by hand }
-      ia: { pt: com IA, en: with AI }
     next: { pt: próximo, en: next }
+    seeProjects: { pt: Ver projetos, en: See projects }
     result: { pt: Resultado, en: Result }
-    codeBy: { pt: escrito por mim, en: written by me }
-    nextCard:
-      kicker: { pt: Em construção, en: In progress }
-      title: { pt: Próximos, en: Next up }
-      body: { pt: Os fundamentos que estou estudando agora viram projetos aqui., en: "The fundamentals I'm studying now become projects here." }
+    blocks:
+      asked: { pt: O que eu pedi à IA, en: What I asked the AI }
+      aiDid: { pt: O que a IA fez, en: What the AI did }
+      iDecided: { pt: O que eu decidi, en: What I decided }
+    noAi: { pt: 'Nada. Escrito sem IA, para aprender a base.', en: 'Nothing. Written without AI, to learn the basics.' }
     request: { pt: Pedido, en: Request }
     answerOf: { pt: 'resposta {n} de {total}', en: 'answer {n} of {total}' }
     highlight: { pt: Destacar a resposta, en: Highlight the answer }

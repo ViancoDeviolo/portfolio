@@ -10,7 +10,7 @@ import type { Lang } from '../lib/i18n';
 
 interface Props {
   id: string;
-  p: Extract<Project, { side: 'ia' }>;
+  p: Project;
   lang: Lang;
   index: number; // 0-based
   total: number;
@@ -19,58 +19,77 @@ interface Props {
 
 const { id, p, lang, index, total, next } = Astro.props;
 const { ui } = (await getEntry('site', 'site'))!.data;
-const L = {
-  pt: { problem: 'O problema', role: 'Meu papel', aiDid: 'O que a IA fez', iDecided: 'O que eu decidi' },
-  en: { problem: 'The problem', role: 'My role', aiDid: 'What AI did', iDecided: 'What I decided' },
-}[lang];
-// A primeira mídia da ficha vai na moldura; as outras, numa fileira compacta abaixo dela.
+const L = { pt: { role: 'Meu papel' }, en: { role: 'My role' } }[lang];
+// Os três cartões: com IA, o que foi pedido (só se o Lucas escreveu), o que ela fez e o que ele decidiu;
+// sem IA, o texto fixo de "sem IA", um traço e o que o projeto prova.
+const blocks =
+  p.side === 'ia'
+    ? [
+        ...(p.asked ? [{ key: 'asked', label: ui.blocks.asked[lang], body: p.asked[lang] }] : []),
+        { key: 'aiDid', label: ui.blocks.aiDid[lang], body: p.aiDid[lang] },
+        { key: 'iDecided', label: (p.iDecidedLabel ?? ui.blocks.iDecided)[lang], body: p.iDecided[lang] },
+      ]
+    : [
+        { key: 'asked', label: ui.blocks.asked[lang], body: ui.noAi[lang] },
+        { key: 'aiDid', label: ui.blocks.aiDid[lang], body: '—' },
+        { key: 'iDecided', label: ui.blocks.iDecided[lang], body: p.proves[lang] },
+      ];
+// Título em dupla: a primeira palavra no serifado, o resto no Archivo; uma palavra só fica toda no Archivo.
+const [first, ...rest] = p.title[lang].split(' ');
+// A primeira mídia da ficha vai na moldura; as outras, numa fileira compacta mais abaixo.
 const [lead, ...more] = p.media;
 const nn = (n: number) => String(n).padStart(2, '0');
 ---
-<article id={`p-${id}`} class="ai-screen" data-ai-screen aria-labelledby={`p-${id}-title`}>
+<article id={`p-${id}`} class="project-screen" data-project-screen aria-labelledby={`p-${id}-title`}>
   <p class="counter eyebrow" data-counter>{nn(index + 1)} / {nn(total)}</p>
 
   <div class="intro">
-    <ul class="stack eyebrow" aria-label="Stack" translate="no">
-      {p.stack.map((s) => <li>{s}</li>)}
-    </ul>
-    <h3 id={`p-${id}-title`} class="t-ia">{p.title[lang]}</h3>
-    <StatusBadge status={p.status} updated={p.updated} lang={lang} />
-    <ProjectLinks p={p} lang={lang} />
-    {p.team && (
-      <details class="more">
-        <summary>{L.role}</summary>
-        <p>{p.team.role[lang]}</p>
-      </details>
-    )}
+    <p class="context">{p.problem[lang]}</p>
+    <h3 id={`p-${id}-title`}>
+      {rest.length ? (
+        <>
+          <span class="t-mao">{first}</span> <span class="t-ia">{rest.join(' ')}</span>
+        </>
+      ) : (
+        <span class="t-ia">{first}</span>
+      )}
+    </h3>
+    <div class="chips">
+      <StatusBadge status={p.status} updated={p.updated} lang={lang} />
+      <ul class="stack" aria-label="Stack" translate="no">
+        {p.stack.map((s) => <li>{s}</li>)}
+      </ul>
+    </div>
   </div>
 
   <div class="frame-wrap" data-media-frame>
     <ProjectMedia media={lead} lang={lang} uid={`${id}-m0`} />
   </div>
 
-  {more.length > 0 && (
-    <div class="more-media">
-      {more.map((m, i) => <ProjectMedia media={m} lang={lang} uid={`${id}-m${i + 1}`} small />)}
-    </div>
-  )}
-
   <div class="blocks">
-    <div class="block" data-reveal data-block="problem">
-      <p class="eyebrow">{L.problem}</p>
-      <p>{p.problem[lang]}</p>
-    </div>
-    <div class="block" data-reveal data-block="iDecided">
-      <p class="eyebrow">{p.iDecidedLabel?.[lang] ?? L.iDecided}</p>
-      <p>{p.iDecided[lang]}</p>
-    </div>
-    <div class="block" data-reveal data-block="aiDid">
-      <p class="eyebrow">{L.aiDid}</p>
-      <p>{p.aiDid[lang]}</p>
-    </div>
-    <div class="block" data-reveal data-block="evidence">
-      <p class="eyebrow">{ui.result[lang]}</p>
-      <Evidence evidence={p.evidence} lang={lang} />
+    {blocks.map((b) => (
+      <div class="block" data-reveal data-block={b.key}>
+        <p class="eyebrow">{b.label}</p>
+        <p>{b.body}</p>
+      </div>
+    ))}
+  </div>
+
+  <div class="extras">
+    {p.evidence.length > 0 && (
+      <div class="result">
+        <p class="eyebrow">{ui.result[lang]}</p>
+        <Evidence evidence={p.evidence} lang={lang} />
+      </div>
+    )}
+    <div class="aside">
+      <ProjectLinks p={p} lang={lang} />
+      {p.team && (
+        <details class="more">
+          <summary>{L.role}</summary>
+          <p>{p.team.role[lang]}</p>
+        </details>
+      )}
       {p.terminal && (
         <details class="more">
           <summary>{p.terminal.title[lang]}</summary>
@@ -81,21 +100,27 @@ const nn = (n: number) => String(n).padStart(2, '0');
     </div>
   </div>
 
+  {more.length > 0 && (
+    <div class="more-media">
+      {more.map((m, i) => <ProjectMedia media={m} lang={lang} uid={`${id}-m${i + 1}`} small />)}
+    </div>
+  )}
+
   <a class="next" href={next.href} data-next>{ui.next[lang]} · <strong>{next.label}</strong> <span aria-hidden="true">↓</span></a>
 </article>
 
 <style>
-  .ai-screen {
+  .project-screen {
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s-6);
     min-height: calc(100svh - var(--header-h));
     padding-block: var(--s-7);
-    border-top: 1.5px solid var(--c-ink);
+    border-top: 1px solid var(--c-line);
   }
 
-  .ai-screen:first-of-type {
+  .project-screen:first-of-type {
     border-top: 0;
     padding-top: var(--s-5);
   }
@@ -103,6 +128,7 @@ const nn = (n: number) => String(n).padStart(2, '0');
   .counter {
     justify-self: end;
     margin: 0;
+    color: var(--c-muted);
   }
 
   .intro {
@@ -110,35 +136,69 @@ const nn = (n: number) => String(n).padStart(2, '0');
     align-content: start;
     justify-items: start;
     gap: var(--s-4);
+    min-width: 0;
+  }
+
+  .context {
+    max-width: 36rem;
+    color: var(--c-muted);
+    font-size: var(--t-small);
+    line-height: 1.55;
+  }
+
+  h3 {
+    color: var(--c-text);
+    font-size: clamp(2.75rem, 1.5rem + 4.5vw, 6rem);
+    line-height: 0.92;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  h3 > span {
+    display: block;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
   }
 
   .stack {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--s-2);
+    gap: var(--s-2);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .stack li + li::before {
-    content: '·';
-    margin-right: var(--s-2);
+  .stack li {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding-inline: var(--s-3);
+    border: 1px solid var(--c-line);
+    border-radius: 999px;
+    font-size: var(--t-label);
+    font-weight: 600;
   }
 
-  h3 {
-    font-size: clamp(2.75rem, 1.5rem + 4.5vw, 6rem);
-    line-height: 0.92;
-    text-wrap: balance;
-  }
-
-  /* Moldura pontilhada (spec 3.3); a cena 3D (Task 8) a redesenha com as partículas do globo. */
+  /* Moldura pontilhada; a cena 3D a redesenha com as partículas do globo. */
   .frame-wrap {
     padding: var(--s-4);
-    border: 4px dotted var(--c-ink);
+    border: 4px dotted var(--c-brand);
     border-radius: 1.25rem;
     align-self: start;
     min-width: 0;
+    transition: border-color var(--dur-hover) var(--ease-out);
+  }
+
+  /* Vídeo em pé (Banco em Java) não estica a moldura além da tela: encolhe dentro dela. */
+  .frame-wrap :global(:is(img, video)) {
+    max-height: min(70svh, 40rem);
+    object-fit: contain;
   }
 
   /* As partículas da cena 3D formaram a moldura desta tela: o pontilhado do CSS sai. */
@@ -146,8 +206,53 @@ const nn = (n: number) => String(n).padStart(2, '0');
     border-color: transparent;
   }
 
-  .frame-wrap {
-    transition: border-color var(--dur-hover) var(--ease-out);
+  /* Dois ou três cartões, conforme o projeto tenha o bloco "o que eu pedi". */
+  .blocks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--s-4);
+  }
+
+  .block {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+    min-width: 0;
+    padding: var(--s-5);
+    border-radius: 1.125rem;
+    background: var(--c-card);
+  }
+
+  .block > .eyebrow {
+    color: var(--c-brand-text);
+  }
+
+  /* O rótulo da decisão se destaca em branco: o neon fica só para o que é clicável. */
+  .block[data-block='iDecided'] > .eyebrow {
+    color: var(--c-text);
+  }
+
+  .block > p:not(.eyebrow) {
+    font-size: var(--t-body);
+    line-height: 1.55;
+  }
+
+  .extras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--s-5) var(--s-6);
+    align-items: start;
+  }
+
+  .result,
+  .aside {
+    display: grid;
+    gap: var(--s-3);
+    min-width: 0;
+  }
+
+  .result > .eyebrow {
+    color: var(--c-brand-text);
   }
 
   .more-media {
@@ -156,26 +261,6 @@ const nn = (n: number) => String(n).padStart(2, '0');
     gap: var(--s-3);
     align-items: start;
     min-width: 0;
-  }
-
-  .blocks {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    gap: var(--s-6);
-  }
-
-  .block {
-    display: grid;
-    align-content: start;
-    gap: var(--s-2);
-    padding-top: var(--s-3);
-    border-top: 1.5px solid var(--c-ink);
-    min-width: 0;
-  }
-
-  .block > p:not(.eyebrow) {
-    font-size: var(--t-small);
-    line-height: 1.55;
   }
 
   .more summary {
@@ -207,11 +292,13 @@ const nn = (n: number) => String(n).padStart(2, '0');
     align-items: center;
     gap: 0.3em;
     min-height: var(--target);
+    color: var(--c-brand-text);
     font-size: var(--t-small);
     text-decoration: none;
   }
 
   .next strong {
+    color: var(--c-text);
     font-family: var(--font-block);
     font-weight: 900;
     letter-spacing: -0.02em;
@@ -224,24 +311,27 @@ const nn = (n: number) => String(n).padStart(2, '0');
     }
   }
 
+  /* Desktop (esboço R10-P02-projeto): contexto, título e chips à esquerda; moldura à direita; cartões embaixo. */
   @media (min-width: 64rem) {
-    .ai-screen {
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    .project-screen {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
       grid-template-areas:
         'intro counter'
         'intro frame'
-        'intro more'
         'blocks blocks'
+        'extras extras'
+        'more more'
         '. next';
       column-gap: var(--s-7);
       row-gap: var(--s-5);
     }
 
     .counter { grid-area: counter; }
-    .intro { grid-area: intro; }
+    .intro { grid-area: intro; align-self: center; }
     .frame-wrap { grid-area: frame; }
+    .blocks { grid-area: blocks; }
+    .extras { grid-area: extras; }
     .more-media { grid-area: more; }
-    .blocks { grid-area: blocks; grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .next { grid-area: next; }
   }
 </style>

@@ -12,14 +12,14 @@ if (body === undefined) throw new Error(`terminal: arquivo não encontrado: ${fi
 <style>
   .term {
     border-radius: 0.75rem;
-    background: var(--c-ink);
-    color: var(--c-paper);
+    background: var(--c-card);
+    color: var(--c-text);
     min-width: 0;
   }
 
   .term-title {
     padding: var(--s-2) var(--s-4);
-    border-bottom: 1px solid color-mix(in srgb, var(--c-paper) 20%, transparent);
+    border-bottom: 1px solid var(--c-line);
     font-family: var(--font-mono);
     font-size: var(--t-label);
   }

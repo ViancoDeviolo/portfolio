@@ -8,7 +8,7 @@ import type { Lang } from '../lib/i18n';
 const { lang } = Astro.props as { lang: Lang };
 const { method, evolution, ui } = (await getEntry('site', 'site'))!.data;
 ---
-<Section id="workflow" lang={lang} tone="split">
+<Section id="workflow" lang={lang} tone="base">
   <ol class="method">
     {method.map((m) => <li>{m[lang]}</li>)}
   </ol>
@@ -39,7 +39,6 @@ const { method, evolution, ui } = (await getEntry('site', 'site'))!.data;
 </Section>
 
 <style>
-  /* Metade amarela, metade laranja (spec 4, tela 05). */
   :global(#workflow) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -47,13 +46,13 @@ const { method, evolution, ui } = (await getEntry('site', 'site'))!.data;
     gap: var(--s-6);
   }
 
-  /* A página escurece até o preto da 06 (spec 5): uma faixa depois de todo o texto da 05, que vai do fundo
-     dividido ao preto e encosta no #contact. Rolar por ela é o escurecimento; nenhum texto fica por baixo,
+  /* A página escurece até o fundo profundo da 04: uma faixa depois de todo o texto da 03, que vai do fundo
+     base ao profundo e encosta no #contact. Rolar por ela é o escurecimento; nenhum texto fica por baixo,
      e por ser só cor, vale igual sem JS e com movimento reduzido. */
   .dusk {
     height: 45svh;
     margin: 0 calc(-1 * var(--edge)) calc(-1 * var(--s-8));
-    background: linear-gradient(to bottom, transparent, var(--c-ink));
+    background: linear-gradient(to bottom, transparent, var(--c-deep));
   }
 
   .method {
@@ -79,7 +78,7 @@ const { method, evolution, ui } = (await getEntry('site', 'site'))!.data;
   .evolution th,
   .evolution td {
     padding: var(--s-3) var(--s-3) var(--s-3) 0;
-    border-top: 1.5px solid var(--c-ink);
+    border-top: 1px solid var(--c-line);
     text-align: left;
     vertical-align: top;
   }
@@ -116,7 +115,7 @@ const { method, evolution, ui } = (await getEntry('site', 'site'))!.data;
       align-self: center;
     }
 
-    /* Tabela inteira na metade laranja: "hoje" fica do lado da IA. */
+    /* Tabela na coluna da direita, junto do método. */
     :global(#workflow) > .evolution {
       grid-column: 2;
     }

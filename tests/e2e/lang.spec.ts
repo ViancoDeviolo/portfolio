@@ -55,7 +55,7 @@ test('troca numa seção do meio mantém a seção e o título livre', async ({ 
 test('foco por teclado não fica sob o cabeçalho', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
-  await shiftTabUnderHeader(page, '#ai a');
+  await shiftTabUnderHeader(page, '#projects a');
 });
 
 for (const base of ['/', '/en/'])
@@ -74,13 +74,13 @@ for (const base of ['/', '/en/'])
     await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
     await page.evaluate(() => document.getElementById('contact')!.scrollIntoView());
     await clearsHeader(page, '#contact h2');
-    await shiftTabUnderHeader(page, '#ai a');
+    await shiftTabUnderHeader(page, '#projects a');
   });
 
 test('troca pelo rodapé também mantém a seção', async ({ page }) => {
   await page.goto('/');
   await toTop(page, 'contact');
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); // a tela 06 ocupa a janela: o rodapé fica logo abaixo
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); // a tela 04 ocupa a janela: o rodapé fica logo abaixo
   await press(page, page.locator('footer').getByRole('link', { name: 'English version' }));
   await expect(page).toHaveURL(/\/en\/#contact$/);
 });

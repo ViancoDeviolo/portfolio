@@ -11,7 +11,6 @@ const projects = readdirSync(dir)
   .sort((a, b) => a.order - b.order);
 const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
 const site = parse(readFileSync('src/content/site.yaml', 'utf8')).site;
-const ia = projects.filter((p) => p.side === 'ia');
 
 describe('projetos', () => {
   it.each([
@@ -20,39 +19,49 @@ describe('projetos', () => {
   ] as const)('%s', (file, lang, privateLabel) => {
     const $ = load(file);
 
-    // tela 02: uma etiqueta por projeto, com status, levando ao projeto
-    for (const p of projects) {
-      const tag = $(`[data-living-tag][data-project-id=${p.id}]`);
-      expect(tag.length, p.id).toBe(1);
-      expect(tag.nodes[0].tag).toBe('a');
-      expect(tag.attr('href')).toBe(`#p-${p.id}`);
-      expect(tag.attr('data-side')).toBe(p.side);
-      expect(tag.text()).toContain(p.title[lang]);
-      expect(tag.text()).toContain(site.statusLabels[p.status][lang]);
-      expect($(`#p-${p.id}`).length, `alvo #p-${p.id}`).toBe(1);
-    }
-    expect($('[data-living-tag]').length).toBe(projects.length);
-    expect($('#living [data-living-tag]').length).toBe(projects.length);
-
-    // tela 03: uma tela por projeto de IA, com contador e "próximo"
-    expect(ids($('#ai article[data-ai-screen]'))).toEqual(ia.map((p) => `p-${p.id}`));
-    ia.forEach((p, i) => {
+    // tela 02: uma tela por projeto, todos juntos, na ordem do campo order, com contador e "próximo"
+    const total = String(projects.length).padStart(2, '0');
+    expect(ids($('#projects article[data-project-screen]'))).toEqual(projects.map((p) => `p-${p.id}`));
+    expect($('#projects h2#projects-title').text()).toContain(site.sections.projects.kicker[lang]);
+    const PLACEHOLDER = /TODO|TBD|lorem|placeholder|rascunho|\[\s*\]/i;
+    projects.forEach((p, i) => {
       const s = `#p-${p.id}`;
-      expect($(`${s} [data-media-frame]`).length, p.id).toBe(1);
-      expect($(`${s} [data-counter]`).text()).toBe(`${String(i + 1).padStart(2, '0')} / ${String(ia.length).padStart(2, '0')}`);
-      expect($(`${s} a[data-next]`).attr('href')).toBe(i < ia.length - 1 ? `#p-${ia[i + 1].id}` : '#fundamentals');
-      for (const b of ['problem', 'iDecided', 'aiDid', 'evidence']) expect($(`${s} [data-block=${b}]`).length, `${p.id} ${b}`).toBe(1);
-      expect($(`${s} [data-block=iDecided]`).text()).toContain(p.iDecided[lang]);
-      expect($(`${s} [data-block=iDecided]`).text()).toContain(p.iDecidedLabel?.[lang] ?? (lang === 'pt' ? 'O que eu decidi' : 'What I decided'));
-      expect($(`${s} [data-block=aiDid]`).text()).toContain(p.aiDid[lang]);
-      expect($(`${s} [data-block=problem]`).text()).toContain(p.problem[lang]);
+      expect($(`${s} [data-counter]`).text()).toBe(`${String(i + 1).padStart(2, '0')} / ${total}`);
+      expect($(`${s} a[data-next]`).attr('href')).toBe(i < projects.length - 1 ? `#p-${projects[i + 1].id}` : '#workflow');
+      expect($(`${s} a[data-next]`).text()).toContain(i < projects.length - 1 ? projects[i + 1].title[lang] : site.sections.workflow.title[lang].replace(' / ', ' '));
+      const block = (b: string) => $(`${s} [data-block=${b}]`);
+      if (p.side === 'ia') {
+        expect(block('aiDid').text()).toContain(p.aiDid[lang]);
+        expect(block('aiDid').text()).toContain(site.ui.blocks.aiDid[lang]);
+        expect(block('iDecided').text()).toContain(p.iDecided[lang]);
+        expect(block('iDecided').text()).toContain(p.iDecidedLabel?.[lang] ?? site.ui.blocks.iDecided[lang]);
+        // sem "asked" o bloco 1 não existe: nem cartão vazio, nem rótulo órfão
+        if (p.asked) expect(block('asked').text()).toContain(p.asked[lang]);
+        else {
+          expect(block('asked').length, p.id).toBe(0);
+          expect($(s).text()).not.toContain(site.ui.blocks.asked[lang]);
+        }
+      } else {
+        expect(block('asked').text()).toContain(site.ui.noAi[lang]);
+        expect(block('aiDid').text()).toBe(`${site.ui.blocks.aiDid[lang]} —`);
+        expect(block('iDecided').text()).toContain(p.proves[lang]);
+      }
+      for (const n of $(`${s} [data-block]`).nodes) {
+        const t = $(`${s} [data-block=${n.attrs['data-block']}]`).text();
+        expect(t.trim().length, `${p.id} ${n.attrs['data-block']}`).toBeGreaterThan(0);
+        expect(t, `${p.id} ${n.attrs['data-block']}`).not.toMatch(PLACEHOLDER);
+      }
+      expect($(`${s} [data-media-frame] figure.media`).length, p.id).toBe(1);
+      expect($(`${s} ul.stack[translate=no]`).length, p.id).toBe(1);
+      for (const t of p.stack) expect($(`${s} ul.stack`).text(), p.id).toContain(t);
     });
-
-    // tela 04: cards à mão; o Banco é preto (laranja é a cor da IA)
-    expect(ids($('#fundamentals article'))).toEqual(['p-banco-java', 'p-calculadoras']);
-    expect($('#p-banco-java[data-tone=ink]').length).toBe(1);
-    expect($('#p-calculadoras[data-tone=mao]').length).toBe(1);
-    for (const p of projects.filter((x) => x.side === 'fund')) expect($(`#p-${p.id}`).text()).toContain(p.proves[lang]);
+    // rótulos dos blocos no idioma da página
+    const other = lang === 'pt' ? 'en' : 'pt';
+    for (const k of ['aiDid', 'iDecided'] as const) expect($('#projects').text()).not.toContain(site.ui.blocks[k][other]);
+    expect($('#projects').text()).not.toContain(site.ui.noAi[other]);
+    // as telas e etiquetas antigas sumiram
+    for (const sel of ['[data-living-tag]', '#living', '#ai', '#fundamentals', '[data-ai-screen]', '[data-tilt]', '[data-snippet]'])
+      expect($(sel).length, sel).toBe(0);
 
     expect($('#p-nfe-hub').text()).toContain(privateLabel);
     expect($('#p-renovacao-apolices').text()).toContain(privateLabel);
@@ -69,10 +78,9 @@ describe('projetos', () => {
       for (const e of p.evidence) expect(card).toContain(e.label[lang]);
     }
 
-    // toda mídia de toda ficha aparece: a primeira na moldura (tela 03) ou no card (tela 04), as outras na fileira compacta
+    // toda mídia de toda ficha aparece: a primeira na moldura, as outras na fileira compacta
     for (const p of projects) {
       expect($(`#p-${p.id} figure.media`).length, p.id).toBe(p.media.length);
-      if (p.side === 'ia') expect($(`#p-${p.id} [data-media-frame] figure.media`).length, p.id).toBe(1);
       const videos = $(`#p-${p.id} video`).nodes.map((v) => v.attrs);
       const alts = $(`#p-${p.id} img`).nodes.map((i) => i.attrs.alt);
       for (const m of p.media) {

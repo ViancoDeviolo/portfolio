@@ -10,7 +10,7 @@ const cases = [
 
 for (const { base, other, at } of cases) {
   test.describe(`${base} sem JS`, () => {
-    test('as cinco telas aparecem com título e conteúdo', async ({ page }) => {
+    test('as três telas aparecem com título e conteúdo', async ({ page }) => {
       await page.goto(base);
       for (const id of SECTION_IDS) {
         const s = page.locator(`#${id}`);
@@ -20,17 +20,17 @@ for (const { base, other, at } of cases) {
       }
     });
 
-    test('cada etiqueta da tela 02 é um link visível que leva ao seu projeto', async ({ page }) => {
+    test('cada "próximo" é um link que leva a um alvo visível', async ({ page }) => {
       await page.goto(base);
-      const tags = page.locator('[data-living-tag]');
-      expect(await tags.count()).toBe(7);
-      for (const tag of await tags.all()) {
+      const next = page.locator('a[data-next]');
+      expect(await next.count()).toBe(7);
+      for (const href of await next.evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) {
+        expect(href).toMatch(/^#(p-[a-z-]+|workflow)$/);
         await page.goto(base);
-        await tag.scrollIntoViewIfNeeded();
-        await expect(tag).toBeVisible();
-        const href = (await tag.getAttribute('href'))!;
-        expect(href).toMatch(/^#p-[a-z-]+$/);
-        await tag.click();
+        const link = page.locator(`a[data-next][href="${href}"]`);
+        await link.scrollIntoViewIfNeeded();
+        await expect(link).toBeVisible();
+        await link.click();
         await expect(page).toHaveURL(new RegExp(`${href}$`));
         await expect(page.locator(href)).toBeInViewport();
       }

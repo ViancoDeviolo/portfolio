@@ -7,10 +7,10 @@ const ready = async (page: Page) => {
   await expect(page.locator('[data-critter]').first()).toBeAttached({ timeout: 10_000 });
 };
 
-// Cada tela onde os bichinhos andam: capa, tela 02, cada projeto da tela 03, telas 04 a 06.
+// Cada tela onde os bichinhos andam: capa, cada projeto da tela 02, telas 03 e 04.
 const screens = (page: Page) =>
   page.evaluate(() =>
-    [...document.querySelectorAll('#top, #living, [data-ai-screen], #fundamentals, #workflow, #contact')].map((e) => '#' + e.id),
+    [...document.querySelectorAll('#top, [data-project-screen], #workflow, #contact')].map((e) => '#' + e.id),
   );
 
 const inView = (page: Page) =>
@@ -38,6 +38,22 @@ test.describe('desktop', () => {
       expect(list.filter((c) => c.kind === 'figurante').length, s).toBeLessThanOrEqual(4);
     }
     expect(seen, 'nenhum bichinho visível').toBeGreaterThan(0);
+  });
+
+  test('cores P02: tinta action, brand-text ou text; nunca o roxo da marca; na capa no máximo 3', async ({ page }) => {
+    await ready(page);
+    const all = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('[data-critter]')].map((e) => ({ ink: e.dataset.ink, color: getComputedStyle(e).color })),
+    );
+    expect(all.length).toBeGreaterThan(0);
+    for (const c of all) {
+      expect(['action', 'brand-text', 'text']).toContain(c.ink);
+      expect(['rgb(198, 255, 0)', 'rgb(167, 139, 250)', 'rgb(242, 240, 255)']).toContain(c.color);
+      expect(c.color).not.toBe('rgb(124, 58, 237)');
+    }
+    await page.locator('#top').evaluate((e) => e.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await page.waitForTimeout(150);
+    expect((await inView(page)).length).toBeLessThanOrEqual(3);
   });
 
   test('projeto é link com nome; figurante é decorativo e não recebe clique', async ({ page }) => {

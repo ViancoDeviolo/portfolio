@@ -19,6 +19,14 @@ describe('conteúdo do site', () => {
     expect(projects.filter((p) => p.side === 'ia').map((p) => p.id)).toEqual(['arapuca', 'easyfood', 'analitic-blitz', 'nfe-hub', 'renovacao-apolices']);
   });
 
+  it('a stack cita as IAs que o próprio texto do projeto cita', () => {
+    const ais = (id: string) => projects.find((p) => p.id === id).stack.filter((s: string) => /Claude|ChatGPT|GPT|Gemini|Copilot/.test(s));
+    expect(ais('arapuca')).toEqual(['Claude', 'Claude Code']);
+    for (const id of ['analitic-blitz', 'easyfood', 'nfe-hub']) expect(ais(id), id).toEqual(['Claude']);
+    expect(ais('renovacao-apolices')).toEqual(['Claude', 'ChatGPT']);
+    for (const id of ['banco-java', 'calculadoras']) expect(ais(id), id).toEqual([]);
+  });
+
   it('Calculadoras aponta para os dois repositórios', () => {
     const calc = projects.find((p) => p.id === 'calculadoras');
     expect(calc.repo.links.map((r: { url: string }) => r.url)).toEqual([
@@ -37,7 +45,8 @@ describe('conteúdo do site', () => {
     const texts = [
       site.about, site.comparison.prompt,
       ...site.method,
-      ...Object.values<{ title: object; sub: object }>(site.heroLabels).flatMap((h) => [h.title, h.sub]),
+      site.concept.lead, site.concept.em, site.concept.tail, ...site.heroFoot, site.ui.seeProjects,
+      ...Object.values<object>(site.ui.blocks), site.ui.noAi,
       ...site.comparison.answers.map((a: { excerpt: object }) => a.excerpt),
       ...site.evolution.flatMap((e: { label: object; before: object; after: object }) => [e.label, e.before, e.after]),
     ] as { pt: string; en: string }[];

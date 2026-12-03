@@ -2,20 +2,14 @@ import { test, expect } from '@playwright/test';
 
 const PAGES = ['/', '/en/', '/privacidade/', '/en/privacy/', '/termos/', '/en/terms/'];
 
-for (const base of ['/', '/en/']) {
-  test(`${base}: metade casual leva a Fundamentos`, async ({ page }) => {
-    await page.goto(base);
-    await page.getByRole('link', { name: /Fundamentos|Fundamentals/ }).first().click();
-    await expect(page).toHaveURL(/#fundamentals$/);
-    await expect(page.locator('#fundamentals')).toBeInViewport();
-  });
-
-  test(`${base}: metade de terno leva a Engenharia de IA`, async ({ page }) => {
-    await page.goto(base);
-    await page.getByRole('link', { name: /Engenharia de IA|AI engineering/ }).first().click();
-    await expect(page).toHaveURL(/#ai$/);
-    await expect(page.locator('#ai')).toBeInViewport();
-  });
+for (const [base, projects, contact] of [['/', 'Ver projetos', 'Contato'], ['/en/', 'See projects', 'Contact']]) {
+  for (const [label, id] of [[projects, 'projects'], [contact, 'contact']])
+    test(`${base}: botão "${label}" da capa leva a #${id}`, async ({ page }) => {
+      await page.goto(base);
+      await page.locator('[data-hero]').getByRole('link', { name: label, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`#${id}$`));
+      await expect(page.locator(`#${id}`)).toBeInViewport();
+    });
 }
 
 // Só HTTP: independe do navegador, roda num projeto.

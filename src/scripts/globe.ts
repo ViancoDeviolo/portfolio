@@ -15,7 +15,7 @@ const start = () => {
     },
     { rootMargin: '50% 0px' },
   );
-  for (const el of document.querySelectorAll('#top, #living, #ai')) io.observe(el);
+  for (const el of document.querySelectorAll('#top, #projects')) io.observe(el);
 };
 
 const onInteract = () => {

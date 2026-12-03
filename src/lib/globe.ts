@@ -61,7 +61,7 @@ export const globeSvg = (n: number, r: number, tilt: number): string => {
 };
 
 /**
- * Posição contínua da cena entre as paradas (capa = 0, tela 02 = 1, molduras = 2, 3, ...),
+ * Posição contínua da cena entre as paradas (capa = 0, molduras = 1, 2, ...),
  * a partir do progresso de chegada em cada parada (0 a 1; a parada 0 não tem gatilho).
  */
 export const stagePosition = (p: number[]): number => {
@@ -74,13 +74,4 @@ export const spin = (x: number, y: number, z: number, angle: number, tilt: numbe
   const x1 = x * Math.cos(angle) + z * Math.sin(angle);
   const z1 = -x * Math.sin(angle) + z * Math.cos(angle);
   return [x1, y * Math.cos(tilt) - z1 * Math.sin(tilt), y * Math.sin(tilt) + z1 * Math.cos(tilt)];
-};
-
-/** Inverso de `spin` com giro 0: o ponto da frente da esfera que aparece em (sx, sy) na tela. */
-export const unproject = (sx: number, sy: number, tilt: number): [number, number, number] => {
-  const k = Math.min(1, 0.95 / Math.hypot(sx, sy)); // mantém o ponto dentro do disco
-  const x = sx * k;
-  const y = sy * k;
-  const sz = Math.sqrt(1 - x * x - y * y);
-  return [x, y * Math.cos(tilt) + sz * Math.sin(tilt), -y * Math.sin(tilt) + sz * Math.cos(tilt)];
 };

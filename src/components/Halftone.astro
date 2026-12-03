@@ -1,10 +1,17 @@
 ---
-// Retícula da capa: a mesma imagem do cabeçalho (/halftone.svg, gerada no build), continuada logo abaixo dele.
+// Faixa de retícula da capa (/halftone.svg, gerada no build). A imagem cresce para a direita; a faixa da esquerda
+// é espelhada, então nas duas os pontos maiores ficam na borda de fora.
+const { side } = Astro.props as { side: 'left' | 'right' };
 ---
-<div class="halftone" data-halftone aria-hidden="true"></div>
+<div class="halftone" data-halftone={side} aria-hidden="true"></div>
 
 <style>
+  /* Tamanho fixo, presa à borda de fora: numa faixa estreita aparecem só as colunas maiores, sem encolher os pontos. */
   .halftone {
-    background: url('/halftone.svg') 0 calc(-1 * var(--header-h)) / 100% auto no-repeat;
+    background: url('/halftone.svg') 100% 0 / 18rem auto no-repeat;
+  }
+
+  .halftone[data-halftone='left'] {
+    scale: -1 1;
   }
 </style>

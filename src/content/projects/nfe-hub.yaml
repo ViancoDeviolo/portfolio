@@ -10,7 +10,7 @@ aiDid:
 iDecided:
   pt: Levantei os requisitos com o dono da loja e conectei a conta real do Mercado Livre, com pedidos reais capturados. Cuido do certificado digital e do contato com o contador. Certificados e tokens ficam guardados cifrados.
   en: I gathered the requirements with the store owner and connected the real Mercado Livre account, capturing real orders. I handle the digital certificate and the contact with the accountant. Certificates and tokens are stored encrypted.
-stack: [Python, pytest]
+stack: [Python, pytest, Claude]
 media:
   - kind: image
     src: /media/nfe-hub/nfehub-api-rotas.webp

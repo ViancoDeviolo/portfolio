@@ -2,11 +2,16 @@
 @import './tokens.css';
 
 @theme {
-  --color-mao: var(--c-mao);
-  --color-ia: var(--c-ia);
-  --color-ink: var(--c-ink);
-  --color-paper: var(--c-paper);
-  --color-ok: var(--c-ok);
+  --color-bg: var(--c-bg);
+  --color-deep: var(--c-deep);
+  --color-card: var(--c-card);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-brand: var(--c-brand);
+  --color-brand-text: var(--c-brand-text);
+  --color-action: var(--c-action);
+  --color-on-action: var(--c-on-action);
   --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
   --font-block: 'Archivo', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -69,7 +74,7 @@
 
 html {
   scroll-padding-top: var(--header-h);
-  color-scheme: light;
+  color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -83,8 +88,8 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--c-paper);
-  color: var(--c-ink);
+  background: var(--c-bg);
+  color: var(--c-text);
   font-family: var(--font-sans);
   font-size: var(--t-body);
   font-weight: var(--weight-text);
@@ -137,7 +142,7 @@ svg {
 
 /* Com height: auto, o Chrome só considera "dimensões explícitas" de uma imagem lazy se a proporção vier do CSS
    (aviso no console). Navegador sem attr() tipado descarta a linha e usa a proporção dos atributos, como antes. */
-:where(img[width][height]) { /* sem especificidade: o aspect-ratio dos componentes (ex.: .figure da capa) vence */
+:where(img[width][height]) { /* sem especificidade: o aspect-ratio dos componentes vence */
   aspect-ratio: attr(width type(<number>)) / attr(height type(<number>));
 }
 
@@ -201,25 +206,9 @@ a {
   overflow-x: clip;
 }
 
-[data-tone='mao'] {
-  background: var(--c-mao);
-  color: var(--c-ink);
-}
-
-[data-tone='ia'] {
-  background: var(--c-ia);
-  color: var(--c-ink);
-}
-
-[data-tone='split'] {
-  background: linear-gradient(to right, var(--c-mao) 50%, var(--c-ia) 0);
-  color: var(--c-ink);
-}
-
-[data-tone='ink'] {
-  --accent: var(--c-mao);
-  background: var(--c-ink);
-  color: var(--c-paper);
+/* Telas com tom "base" não pintam fundo: fica o do body. */
+[data-tone='deep'] {
+  background: var(--c-deep);
 }
 
 /* Título em dupla tipográfica (Title.astro): serifado em cima, Archivo embaixo. */
@@ -250,12 +239,12 @@ a {
   font-size: min(6.75rem, 15cqi);
 }
 
-[data-tone='ink'] .title .t-mao {
-  color: var(--c-mao);
+.title .t-mao {
+  color: var(--c-brand); /* título grande (>= 48 px): o roxo da identidade */
 }
 
-[data-tone='ink'] .title .t-ia {
-  color: var(--c-ia);
+.title .t-ia {
+  color: var(--c-text);
 }
 
 .kicker {
@@ -271,8 +260,8 @@ a {
   align-items: center;
   min-height: var(--target);
   padding-inline: var(--s-4);
-  background: var(--c-ink);
-  color: var(--c-paper);
+  background: var(--c-action);
+  color: var(--c-on-action);
   font-weight: var(--weight-strong);
   border-radius: var(--s-2);
   text-decoration: none;

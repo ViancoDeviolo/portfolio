@@ -6,13 +6,13 @@ import { SPRITES, EXTRA_NAMES, PROJECT_CRITTERS, spriteRects, spriteFrame1, type
 import { reduce } from './reveal';
 
 const AVOID = ':is(h1, h2, h3, p, li, pre, td, th, dt, dd, summary, a, button, img, video, [data-critter-avoid]):not([data-critter])';
-const STAGES = '#top, #living, [data-ai-screen], #fundamentals, #workflow, #contact';
+const STAGES = '#top, [data-project-screen], #workflow, #contact';
 const PAD = 8; // folga em volta do que é evitado
 const FOLLOW = 320; // o de projeto só segue um cursor que chegou perto
 const FRAME_MS = 300;
 const MAX_DT = 0.05; // aba que volta do fundo não teletransporta ninguém
 const EDGE = 4; // no toque, encostado na borda
-const INKS = ['mao', 'ia', 'paper']; // tela 06 (fundo preto)
+const INKS = ['action', 'brand-text', 'text']; // paleta P02: nunca o roxo da marca, que some em sprite pequeno
 
 type Live = Critter & {
   el: HTMLElement;
@@ -60,10 +60,10 @@ export function start(layer: HTMLElement) {
       const el = document.createElement(kind === 'projeto' ? 'a' : 'span');
       el.dataset.critter = '';
       el.dataset.kind = kind;
-      if (stage.id === 'contact') el.dataset.ink = INKS[(i + j) % INKS.length];
+      el.dataset.ink = INKS[(i + j) % INKS.length];
       if (kind === 'projeto') {
         (el as HTMLAnchorElement).href = `#p-${pid}`;
-        el.tabIndex = -1; // só mouse/toque: o teclado chega a cada projeto pela esfera e pelas seções
+        el.tabIndex = -1; // só mouse/toque: o teclado chega a cada projeto pelas seções
         el.setAttribute('aria-label', title!);
       } else el.setAttribute('aria-hidden', 'true');
       el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path/></svg>`;
@@ -121,7 +121,7 @@ export function start(layer: HTMLElement) {
     }
     for (const c of list) {
       const s = c.stage.getBoundingClientRect();
-      // na horizontal, a tela inteira (as fichas da tela 03 têm margem lateral, onde também dá para andar)
+      // na horizontal, a tela inteira (as telas dos projetos têm margem lateral, onde também dá para andar)
       c.bounds = { x: scrollX, y: s.y + scrollY + PAD, w: vw, h: s.height - 2 * PAD };
       c.ex = ex.filter((e) => blocked(e, [c.bounds]));
       if (c.off || !free(c, boxOf(c))) spawn(c);
