@@ -227,9 +227,9 @@ const nn = (n: number) => String(n).padStart(2, '0');
     color: var(--c-brand-text);
   }
 
-  /* Como no esboço: o único rótulo neon é o da decisão. */
+  /* O rótulo da decisão se destaca em branco: o neon fica só para o que é clicável. */
   .block[data-block='iDecided'] > .eyebrow {
-    color: var(--c-action);
+    color: var(--c-text);
   }
 
   .block > p:not(.eyebrow) {
