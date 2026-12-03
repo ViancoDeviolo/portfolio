@@ -213,4 +213,13 @@
   a {
     text-decoration: none !important;
   }
+
+  /* O mono é mais largo: no papel a moldura de sistema volta à sans, para o currículo caber em uma página. */
+  .eyebrow,
+  .note,
+  .context,
+  .stack li,
+  .badge {
+    font-family: var(--font-sans) !important;
+  }
 }

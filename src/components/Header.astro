@@ -97,6 +97,11 @@ const { nav, ui } = (await getEntry('site', 'site'))!.data;
     text-decoration: none;
   }
 
+  .pill {
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+
   /* A pílula tem 36 px; a área de toque se estende até os 44 px de --target. */
   .pill::after,
   .bar :global(.lang-switch)::after {

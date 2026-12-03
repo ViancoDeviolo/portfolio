@@ -40,7 +40,8 @@ test.describe('desktop', () => {
     expect(seen, 'nenhum bichinho visível').toBeGreaterThan(0);
   });
 
-  test('cores P02: tinta action, brand-text ou text; nunca o roxo da marca; na capa no máximo 3', async ({ page }) => {
+  test('cores T1: tinta action, brand-text ou text; na capa no máximo 3', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
     await ready(page);
     const all = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('[data-critter]')].map((e) => ({ ink: e.dataset.ink, color: getComputedStyle(e).color })),
@@ -48,8 +49,7 @@ test.describe('desktop', () => {
     expect(all.length).toBeGreaterThan(0);
     for (const c of all) {
       expect(['action', 'brand-text', 'text']).toContain(c.ink);
-      expect(['rgb(198, 255, 0)', 'rgb(167, 139, 250)', 'rgb(242, 240, 255)']).toContain(c.color);
-      expect(c.color).not.toBe('rgb(124, 58, 237)');
+      expect(['rgb(57, 255, 136)', 'rgb(92, 255, 158)', 'rgb(214, 255, 227)']).toContain(c.color);
     }
     await page.locator('#top').evaluate((e) => e.scrollIntoView({ block: 'start', behavior: 'instant' }));
     await page.waitForTimeout(150);
@@ -195,4 +195,13 @@ test.describe('celular', () => {
     }
     expect(seen, 'nenhum bichinho visível').toBeGreaterThan(0);
   });
+});
+
+test('tintas T1: action só no contato', async ({ page }) => {
+  await ready(page);
+  const inks = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('[data-critter]')].map((e) => ({ ink: e.dataset.ink, contact: e.dataset.stage === 'contact' })),
+  );
+  expect(inks.filter((c) => !c.contact && c.ink === 'action')).toEqual([]);
+  expect(inks.some((c) => c.ink === 'action')).toBe(true);
 });

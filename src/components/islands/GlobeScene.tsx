@@ -20,7 +20,7 @@ type Stop = { name: string; el: Element; frame: boolean };
 
 const vertexShader = /* glsl */ `
   uniform float uSize;
-  uniform float uAlpha; // 0,55 no globo da capa, 1 na moldura
+  uniform float uAlpha; // 0,4 no globo da capa, 1 na moldura
   varying float vAlpha;
   void main() {
     float d = position.z * 0.5 + 0.5; // 0 atrás, 1 na frente
