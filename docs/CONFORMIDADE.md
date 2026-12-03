@@ -52,7 +52,7 @@
 
 - [x] **[obrigatório] `alt` em toda imagem**: descritivo nos prints e nas mídias dos projetos; `alt=""` em imagens puramente decorativas. — axe (`image-alt`) em `tests/e2e/a11y.spec.ts`
 - [x] **[obrigatório] Contraste**: texto normal ≥ 4.5:1, texto grande e ícones ≥ 3:1. Paleta P02: texto `#f2f0ff`, cinza `#a09cb0` e lilás `#a78bfa` sobre `#0b0a10`, preto `#0b0a10` sobre o neon `#c6ff00`; roxo `#7c3aed` só em títulos ≥ 48 px. — `tests/unit/contrast.test.ts` (pares e valores dos tokens), `tests/dist/palette.test.ts` (nada da paleta antiga no build); axe `color-contrast` (wcag2aa) em `tests/e2e/a11y.spec.ts`, 6 páginas; Lighthouse acessibilidade 100
-- [x] **[obrigatório] Navegação por teclado completa**: Tab passa por tudo em ordem lógica, foco sempre visível (contorno na cor do lado), nada preso, link "Pular para o conteúdo" no topo. — `tests/e2e/keyboard.spec.ts` (skip link, foco visível, sem armadilha, foco fora do cabeçalho)
+- [x] **[obrigatório] Navegação por teclado completa**: Tab passa por tudo em ordem lógica, foco sempre visível (contorno em --c-brand-text ou no acento do elemento), nada preso, link "Pular para o conteúdo" no topo. — `tests/e2e/keyboard.spec.ts` (skip link, foco visível, sem armadilha, foco fora do cabeçalho)
 - [x] **[obrigatório] `prefers-reduced-motion`**: vídeos não tocam sozinhos e animações ficam desligadas para quem pede. — `tests/e2e/video.spec.ts`
 - [x] Vídeos com controle de pausa, nunca piscando mais de 3 vezes por segundo; legenda ou descrição em texto do que o vídeo mostra. — `tests/e2e/video.spec.ts` (botão de pausa) e resumo "O que o vídeo mostra" em cada vídeo
 - [x] `lang="pt-BR"` / `lang="en"` no `<html>` de cada versão; botão de idioma com nome acessível. — `tests/dist/legal.test.ts` e axe `html-has-lang`
@@ -65,11 +65,10 @@
 
 **Pendências adiadas encontradas no portão de qualidade do redesign (24/11/2026), sem bloquear:**
 - [ ] Bichinhos de projeto com cerca de 40 px: abaixo dos 44 px recomendados para toque no celular (passam no mínimo de 24 px do WCAG 2.2).
-- [ ] Texto corrido das fichas da tela 03 em 14 px (19 de 22 parágrafos): avaliar 15 a 16 px para leitura.
+- [ ] Texto corrido das fichas de projeto está em 16 px; só a linha de contexto fica em 14 px: avaliar 15 a 16 px na linha de contexto.
 - [ ] Os bichinhos de projeto são links e entram na ordem do Tab (até um por tela): conferir com leitor de tela se ajudam ou atrapalham.
 - [ ] Contraste AA nos estados de hover e foco e no texto sobre a retícula da capa: só o estado de repouso é coberto pelo axe.
 - [ ] Anel de foco das pílulas do cabeçalho cortado em cerca de 1 px na faixa rolável do celular.
-- [ ] O globo 3D (tela 02) tem equivalente em lista de links, mas a cena em si não é anunciada; conferir com NVDA se a lista basta.
 - [ ] Foco perdido no Chromium ao sair, com Tab, do último controle nativo de um vídeo que já tocou: o foco vai para o `<body>` em ~3 a 6% das vezes (`keyboard.spec.ts:24` instável). Causa isolada; a correção depende de decisão do Lucas (tirar os controles nativos da ordem do Tab ou criar controles próprios).
 - [ ] Teste com leitor de tela (NVDA) na home nova, nas duas línguas.
 

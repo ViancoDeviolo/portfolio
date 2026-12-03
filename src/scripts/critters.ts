@@ -63,7 +63,7 @@ export function start(layer: HTMLElement) {
       el.dataset.ink = INKS[(i + j) % INKS.length];
       if (kind === 'projeto') {
         (el as HTMLAnchorElement).href = `#p-${pid}`;
-        el.tabIndex = -1; // só mouse/toque: o teclado chega a cada projeto pela esfera e pelas seções
+        el.tabIndex = -1; // só mouse/toque: o teclado chega a cada projeto pelas seções
         el.setAttribute('aria-label', title!);
       } else el.setAttribute('aria-hidden', 'true');
       el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path/></svg>`;
@@ -121,7 +121,7 @@ export function start(layer: HTMLElement) {
     }
     for (const c of list) {
       const s = c.stage.getBoundingClientRect();
-      // na horizontal, a tela inteira (as fichas da tela 03 têm margem lateral, onde também dá para andar)
+      // na horizontal, a tela inteira (as telas dos projetos têm margem lateral, onde também dá para andar)
       c.bounds = { x: scrollX, y: s.y + scrollY + PAD, w: vw, h: s.height - 2 * PAD };
       c.ex = ex.filter((e) => blocked(e, [c.bounds]));
       if (c.off || !free(c, boxOf(c))) spawn(c);

@@ -142,7 +142,7 @@ test('movimento reduzido: respostas e textos visíveis sem esperar', async ({ pa
   expect(await page.locator('[data-hero] .name span').evaluateAll((els) => els.flatMap((e) => e.getAnimations()).length)).toBe(0);
 });
 
-test('tela 05: botões com aria-pressed alternam a resposta em destaque', async ({ page }, info) => {
+test('tela 03: botões com aria-pressed alternam a resposta em destaque', async ({ page }, info) => {
   test.skip(noWebgl(info.project.name));
   await page.goto('/');
   const buttons = page.locator('#workflow [data-answer-pick] button');
@@ -165,7 +165,7 @@ test('tela 05: botões com aria-pressed alternam a resposta em destaque', async 
   await check(1);
 });
 
-test('a página escurece até o preto antes da tela 06, sem cobrir texto da 05', async ({ page }, info) => {
+test('a página escurece até o preto antes da tela 04, sem cobrir texto da 03', async ({ page }, info) => {
   test.skip(noWebgl(info.project.name));
   await page.goto('/');
   const dusk = page.locator('#workflow [data-dusk]');

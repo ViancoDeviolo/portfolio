@@ -61,7 +61,7 @@ export const globeSvg = (n: number, r: number, tilt: number): string => {
 };
 
 /**
- * Posição contínua da cena entre as paradas (capa = 0, tela 02 = 1, molduras = 2, 3, ...),
+ * Posição contínua da cena entre as paradas (capa = 0, molduras = 1, 2, ...),
  * a partir do progresso de chegada em cada parada (0 a 1; a parada 0 não tem gatilho).
  */
 export const stagePosition = (p: number[]): number => {

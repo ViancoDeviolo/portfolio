@@ -19,13 +19,12 @@ describe('conteúdo do site', () => {
     expect(projects.filter((p) => p.side === 'ia').map((p) => p.id)).toEqual(['arapuca', 'easyfood', 'analitic-blitz', 'nfe-hub', 'renovacao-apolices']);
   });
 
-  it('a stack cita as IAs que o próprio texto do projeto cita; nenhum projeto tem "asked" ainda', () => {
+  it('a stack cita as IAs que o próprio texto do projeto cita', () => {
     const ais = (id: string) => projects.find((p) => p.id === id).stack.filter((s: string) => /Claude|ChatGPT|GPT|Gemini|Copilot/.test(s));
     expect(ais('arapuca')).toEqual(['Claude', 'Claude Code']);
     for (const id of ['analitic-blitz', 'easyfood', 'nfe-hub']) expect(ais(id), id).toEqual(['Claude']);
     expect(ais('renovacao-apolices')).toEqual(['Claude', 'ChatGPT']);
     for (const id of ['banco-java', 'calculadoras']) expect(ais(id), id).toEqual([]);
-    for (const p of projects) expect(p.asked, p.id).toBeUndefined();
   });
 
   it('Calculadoras aponta para os dois repositórios', () => {

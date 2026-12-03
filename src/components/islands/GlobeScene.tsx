@@ -72,7 +72,7 @@ function Particles() {
     return g;
   }, [n]);
   const material = useMemo(
-    () => new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { uSize: { value: 4 }, uAlpha: { value: 0.55 } }, transparent: true, depthTest: false, depthWrite: false }),
+    () => new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { uSize: { value: 4 }, uAlpha: { value: GLOBE_ALPHA } }, transparent: true, depthTest: false, depthWrite: false }),
     [],
   );
   const frames = useRef(new Map<string, Float32Array>());
@@ -163,7 +163,7 @@ function Particles() {
 
 export default function GlobeScene() {
   const [hidden, setHidden] = useState(document.hidden);
-  const [away, setAway] = useState(false); // nenhuma tela do globo perto da viewport: as seguintes, opacas, cobrem o canvas
+  const [away, setAway] = useState(false); // nenhuma tela do globo perto da viewport: só #contact é opaco e cobre o canvas
   useEffect(() => {
     const on = () => setHidden(document.hidden);
     document.addEventListener('visibilitychange', on);

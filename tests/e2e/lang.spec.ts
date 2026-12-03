@@ -80,7 +80,7 @@ for (const base of ['/', '/en/'])
 test('troca pelo rodapé também mantém a seção', async ({ page }) => {
   await page.goto('/');
   await toTop(page, 'contact');
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); // a tela 06 ocupa a janela: o rodapé fica logo abaixo
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); // a tela 04 ocupa a janela: o rodapé fica logo abaixo
   await press(page, page.locator('footer').getByRole('link', { name: 'English version' }));
   await expect(page).toHaveURL(/\/en\/#contact$/);
 });
