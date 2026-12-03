@@ -7,6 +7,16 @@
   --color-ink: var(--c-ink);
   --color-paper: var(--c-paper);
   --color-ok: var(--c-ok);
+  --color-bg: var(--c-bg);
+  --color-deep: var(--c-deep);
+  --color-card: var(--c-card);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-brand: var(--c-brand);
+  --color-brand-text: var(--c-brand-text);
+  --color-action: var(--c-action);
+  --color-on-action: var(--c-on-action);
   --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
   --font-block: 'Archivo', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -69,7 +79,7 @@
 
 html {
   scroll-padding-top: var(--header-h);
-  color-scheme: light;
+  color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -83,8 +93,8 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--c-paper);
-  color: var(--c-ink);
+  background: var(--c-bg);
+  color: var(--c-text);
   font-family: var(--font-sans);
   font-size: var(--t-body);
   font-weight: var(--weight-text);
