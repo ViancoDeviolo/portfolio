@@ -77,6 +77,12 @@ const { label } = Astro.props as { label: string };
       border: 0;
     }
 
+    /* O ícone tem ~26 px: a área de 44 px cresce para a esquerda e à direita só até o vão antes do PT / EN, sem sobrepor. */
+    .theme-toggle::after {
+      inset: 50% calc(-1 * var(--tools-gap, 0px)) auto auto;
+      translate: 0 -50%;
+    }
+
     .knob {
       display: none;
       width: min(1.625rem, 8vw); /* com a fonte a 200% o ícone não cresce além disso: o PT / EN precisa da largura */

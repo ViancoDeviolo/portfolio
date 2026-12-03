@@ -145,3 +145,26 @@ test.describe('sistema escuro', () => {
     expect(errs).toEqual([]);
   });
 });
+
+// Botão compacto (< 30rem): a área de toque de 44 px não invade a do PT / EN (nem a do nome).
+for (const width of [320, 390])
+  test(`${width}: área de toque do botão de tema com 44 px, sem sobrepor PT / EN`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const r = await toggle(page).evaluate((b) => b.getBoundingClientRect().toJSON());
+    const ls = await page.locator('header .lang-switch').evaluate((a) => a.getBoundingClientRect().toJSON());
+    const y = r.top + r.height / 2;
+    const hits = await page.evaluate(
+      ([y, w]) => {
+        const btn = document.querySelector('[data-theme-toggle]')!;
+        return [...Array(w).keys()].filter((x) => btn.contains(document.elementFromPoint(x + 0.5, y)));
+      },
+      [y, width] as const,
+    );
+    expect(hits.length).toBeGreaterThanOrEqual(43);
+    expect(Math.max(...hits) + 1).toBeLessThanOrEqual(ls.left);
+    const nm = await page.locator('header .bar > .name').evaluate((a) => a.getBoundingClientRect().toJSON());
+    expect(Math.min(...hits)).toBeGreaterThanOrEqual(Math.floor(nm.right));
+    // a área de toque também cobre 44 px na vertical
+    expect(await toggle(page).evaluate((b, x) => [-21, 21].map((d) => b.contains(document.elementFromPoint(x, b.getBoundingClientRect().top + b.getBoundingClientRect().height / 2 + d))), r.left + r.width / 2)).toEqual([true, true]);
+  });
