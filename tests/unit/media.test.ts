@@ -10,14 +10,14 @@ const probe = (f: string) =>
   JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', f], { encoding: 'utf8' }));
 
 const videos = ls('public/media', '.mp4');
-const images = [...ls('public/media', '.webp'), ...ls('src/assets/media', '.webp'), ...ls('src/assets/dupla', '.png')];
+const images = [...ls('public/media', '.webp'), ...ls('src/assets/media', '.webp')];
 
 describe('mídia publicada', () => {
   it('existem vídeos e imagens (script rodou)', () => {
     expect(videos.length).toBeGreaterThan(0);
     expect(videos.length).toBe(allProjectMedia().filter((m) => m.kind === 'video').length); // nenhum vídeo sobrando ou faltando
     expect(images.length).toBeGreaterThan(0);
-    expect(existsSync('src/assets/dupla/casual.png') && existsSync('src/assets/dupla/terno.png')).toBe(true);
+    expect(existsSync('src/assets/dupla')).toBe(false); // sem fotos (spec P02 §3)
   });
   it('prints ficam em src/assets; em public/media só vídeos e pôsteres', () => {
     expect(ls('src/assets/media', '.webp').length).toBeGreaterThan(0);

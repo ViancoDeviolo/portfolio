@@ -32,12 +32,11 @@
   .site-header,
   .site-footer,
   .skip-link,
-  .duo,
   [data-halftone],
   [data-critters],
   [data-globe-static],
   #globe-stage,
-  .hero .label,
+  .hero .actions,
   #workflow,
   .kicker,
   .more-media,
@@ -66,6 +65,7 @@
   }
 
   .hero,
+  .hero .core,
   .screen,
   .project-screen,
   #contact,
@@ -82,11 +82,19 @@
     border: 0 !important;
   }
 
+  .hero .core {
+    text-align: left !important;
+  }
+
   .hero .name {
     display: block !important;
     margin: 0 0 4pt !important;
     font-size: 22pt !important;
-    text-align: left !important;
+  }
+
+  .hero .name,
+  .hero .concept {
+    text-shadow: none !important;
   }
 
   .hero .note {

@@ -117,7 +117,7 @@ test('movimento reduzido: respostas e textos visíveis sem esperar', async ({ pa
   expect(await opacityNow(page, '#workflow [data-answer]')).toEqual(['1', '1', '1']);
   await page.locator('#projects').scrollIntoViewIfNeeded();
   for (const o of await opacityNow(page, '#projects [data-reveal]')) expect(o).toBe('1');
-  expect(await page.locator('[data-hero] .name span, .duo .figure').evaluateAll((els) => els.flatMap((e) => e.getAnimations()).length)).toBe(0);
+  expect(await page.locator('[data-hero] .name span').evaluateAll((els) => els.flatMap((e) => e.getAnimations()).length)).toBe(0);
 });
 
 test('tela 05: botões com aria-pressed alternam a resposta em destaque', async ({ page }, info) => {

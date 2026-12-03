@@ -72,16 +72,15 @@ describe('lastChange', () => {
 
 describe('siteSchema: telas novas', () => {
   const site = () => ({
-    name: 'x', tagline: L, heroAlt: { casual: L, terno: L }, heroBadge: L,
+    name: 'x', tagline: L, heroBadge: L, concept: { lead: L, em: L, tail: L }, heroFoot: [L, L, L],
     sections: Object.fromEntries(['projects', 'workflow', 'contact'].map((k) => [k, { kicker: L, title: L }])),
     studyingNow: [L], about: L,
     ui: {
-      next: L, result: L, blocks: { asked: L, aiDid: L, iDecided: L }, noAi: L,
+      next: L, seeProjects: L, result: L, blocks: { asked: L, aiDid: L, iDecided: L }, noAi: L,
       request: L, answerOf: L, highlight: L, evolution: { title: L, before: L, after: L }, studying: L, cv: L, footerNote: L, navLabel: L,
     },
     contact: { emailUser: 'a', emailDomain: 'b.c', linkedin: 'https://a.b', github: 'https://a.b' },
     statusLabels: { concluido: L, 'em-evolucao': L, 'em-desenvolvimento': L },
-    heroLabels: { mao: { title: L, sub: L }, ia: { title: L, sub: L } },
     nav: [{ id: 'projects', label: L }],
     method: [L, L, L],
     comparison: { prompt: L, answers: [{ ai: 'Gemini', excerpt: L }, { ai: 'Copilot', excerpt: L }, { ai: 'GPT', excerpt: L }] },
@@ -105,5 +104,9 @@ describe('siteSchema: telas novas', () => {
   it('rejeita method com 2 itens e evolution vazia', () => {
     badSite({ ...site(), method: [L, L] });
     badSite({ ...site(), evolution: [] });
+  });
+  it('capa: exige concept completo e heroFoot com 3 itens', () => {
+    badSite({ ...site(), heroFoot: [L, L] });
+    badSite({ ...site(), concept: { lead: L, tail: L } });
   });
 });

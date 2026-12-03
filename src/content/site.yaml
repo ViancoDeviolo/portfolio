@@ -4,14 +4,15 @@ site:
   tagline:
     pt: Backend em Java e Python. Construo com IA e sei fazer sem ela.
     en: Backend in Java and Python. I build with AI, and I can build without it.
-  heroAlt:
-    casual:
-      pt: Lucas de perfil, de braços cruzados, com camiseta preta e calça jeans
-      en: Lucas in profile, arms crossed, wearing a black T-shirt and jeans
-    terno:
-      pt: Lucas de perfil, de braços cruzados, com terno bege e camisa branca
-      en: Lucas in profile, arms crossed, wearing a beige suit and a white shirt
   heroBadge: { pt: 'portfólio vivo · projetos em evolução', en: 'living portfolio · projects in progress' }
+  concept:
+    lead: { pt: 'Engenharia de software. Em cada projeto:', en: 'Software engineering. In every project:' }
+    em: { pt: o que eu pedi à IA, en: what I asked the AI }
+    tail: { pt: ', o que ela fez e o que eu decidi.', en: ', what it did and what I decided.' }
+  heroFoot:
+    - { pt: Java · Python · SQL, en: Java · Python · SQL }
+    - { pt: Claude · GPT · Gemini · Copilot, en: Claude · GPT · Gemini · Copilot }
+    - { pt: Em busca de estágio, en: Looking for an internship }
   sections:
     projects:
       kicker: { pt: 02 · Projetos, en: 02 · Projects }
@@ -32,13 +33,6 @@ site:
   about:
     pt: Estou em transição de carreira para tecnologia. Curso Engenharia de Computação na UniFECAF, com formatura prevista para 2027, e trago da MAPFRE a experiência de entender processos e resolver problemas de ponta a ponta. Busco um estágio em desenvolvimento para começar essa nova fase.
     en: I'm transitioning into a career in tech. I study Computer Engineering at UniFECAF, graduating in 2027, and I bring from MAPFRE the experience of understanding processes and solving problems end to end. I'm looking for a software development internship to start this new chapter.
-  heroLabels:
-    mao:
-      title: { pt: Fundamentos, en: Fundamentals }
-      sub: { pt: construídos sem atalho, en: built without shortcuts }
-    ia:
-      title: { pt: Engenharia de IA, en: AI engineering }
-      sub: { pt: 'prompt, orquestração e revisão', en: 'prompt, orchestration and review' }
   nav:
     - { id: projects, label: { pt: Projetos, en: Projects } }
     - { id: workflow, label: { pt: Como eu uso IA, en: How I use AI } }
@@ -84,6 +78,7 @@ site:
     github: https://github.com/ViancoDeviolo
   ui:
     next: { pt: próximo, en: next }
+    seeProjects: { pt: Ver projetos, en: See projects }
     result: { pt: Resultado, en: Result }
     blocks:
       asked: { pt: O que eu pedi à IA, en: What I asked the AI }

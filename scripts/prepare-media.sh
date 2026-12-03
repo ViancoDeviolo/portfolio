@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gera public/media (vídeos e pôsteres), src/assets/media (prints) e src/assets/dupla a partir de kit/media (git-ignored). Idempotente; rodar da raiz do repo.
+# Gera public/media (vídeos e pôsteres), src/assets/media (prints) a partir de kit/media (git-ignored). Idempotente; rodar da raiz do repo.
 set -euo pipefail
 [ -d kit/media ] || { echo "kit/media não encontrado: rode da raiz do repo, com o kit copiado" >&2; exit 1; }
 FF="ffmpeg -y -hide_banner -loglevel error"
@@ -39,7 +39,7 @@ regions_for() {
 }
 
 for dir in kit/media/*/; do
-  p=$(basename "$dir"); [ "$p" = dupla ] && continue
+  p=$(basename "$dir"); [ "$p" = dupla ] && continue # as fotos da capa antiga ficam no kit e não são publicadas
   out="public/media/$p"; prints="src/assets/media/$p"
   for f in "$dir"*.png; do
     [ -e "$f" ] || continue
@@ -61,7 +61,3 @@ for dir in kit/media/*/; do
     $FF -ss 1 -i "$out/$b.mp4" -frames:v 1 -map_metadata -1 -c:v libwebp -quality 80 "$out/$b-poster.webp"
   done
 done
-
-mkdir -p src/assets/dupla
-$FF -i kit/media/dupla/casual-recorte-provisorio.png -map_metadata -1 src/assets/dupla/casual.png
-$FF -i kit/media/dupla/terno-recorte-provisorio.png -map_metadata -1 src/assets/dupla/terno.png

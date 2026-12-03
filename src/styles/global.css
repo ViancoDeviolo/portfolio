@@ -147,7 +147,7 @@ svg {
 
 /* Com height: auto, o Chrome só considera "dimensões explícitas" de uma imagem lazy se a proporção vier do CSS
    (aviso no console). Navegador sem attr() tipado descarta a linha e usa a proporção dos atributos, como antes. */
-:where(img[width][height]) { /* sem especificidade: o aspect-ratio dos componentes (ex.: .figure da capa) vence */
+:where(img[width][height]) { /* sem especificidade: o aspect-ratio dos componentes vence */
   aspect-ratio: attr(width type(<number>)) / attr(height type(<number>));
 }
 

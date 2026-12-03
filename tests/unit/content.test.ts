@@ -46,7 +46,7 @@ describe('conteúdo do site', () => {
     const texts = [
       site.about, site.comparison.prompt,
       ...site.method,
-      ...Object.values<{ title: object; sub: object }>(site.heroLabels).flatMap((h) => [h.title, h.sub]),
+      site.concept.lead, site.concept.em, site.concept.tail, ...site.heroFoot, site.ui.seeProjects,
       ...Object.values<object>(site.ui.blocks), site.ui.noAi,
       ...site.comparison.answers.map((a: { excerpt: object }) => a.excerpt),
       ...site.evolution.flatMap((e: { label: object; before: object; after: object }) => [e.label, e.before, e.after]),

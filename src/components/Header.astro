@@ -18,44 +18,19 @@ const { nav, ui } = (await getEntry('site', 'site'))!.data;
 </header>
 
 <style>
-  /* Mesmo fundo da capa (retícula e cores divididas na borda direita dela): no topo o cabeçalho some dentro dela. */
+  /* Fundo da tela que passa por baixo (scripts/header-tone.ts): o da página, ou o profundo no contato e no rodapé. Sem JS, fica o da capa. */
   .site-header {
-    --accent: var(--c-ink);
     position: sticky;
     top: 0;
     z-index: 10;
-    background:
-      url('/halftone.svg') 50% 0 / var(--band) auto no-repeat,
-      linear-gradient(to right, var(--c-mao) calc(50% + var(--band) / 2), var(--c-ia) 0);
-    color: var(--c-ink);
+    background: var(--c-bg);
+    color: var(--c-text);
   }
 
-  /* Fora da capa, o cabeçalho assume o fundo da tela que está embaixo dele (scripts/header-tone.ts). Sem JS, fica o da capa. */
-  .site-header[data-tone='ia'] {
-    background: var(--c-ia);
-  }
-
-  .site-header[data-tone='mao'] {
-    background: var(--c-mao);
-  }
-
-  .site-header[data-tone='split'] {
-    background: linear-gradient(to right, var(--c-mao) 50%, var(--c-ia) 0);
-  }
-
-  .site-header[data-tone='paper'] {
-    background: var(--c-paper);
-  }
-
-  .site-header[data-tone='ink'] {
-    --accent: var(--c-mao);
-    background: var(--c-ink);
-    color: var(--c-paper);
-  }
-
-  .site-header[data-tone='ink'] .bar :global(.lang-switch) {
-    background: var(--c-paper);
-    color: var(--c-ink);
+  .site-header:is([data-tone='deep'], [data-tone='ink']) {
+    background: var(--c-deep);
+    --accent: var(--c-brand-text); /* o [data-tone='ink'] global ainda troca cor e anel de foco (até a Task 4) */
+    color: var(--c-text);
   }
 
   .bar {
@@ -77,12 +52,7 @@ const { nav, ui } = (await getEntry('site', 'site'))!.data;
     text-decoration: none;
   }
 
-  /* Celular: a capa divide amarelo em cima e laranja embaixo (Hero.astro); o cabeçalho fica no amarelo do topo. */
   @media (max-width: 47.99rem) {
-    .site-header {
-      background: var(--c-mao);
-    }
-
     /* Nome e PT / EN na primeira linha; as pílulas embaixo, numa faixa que rola de lado quando não cabem. */
     .bar {
       display: grid;
@@ -139,28 +109,25 @@ const { nav, ui } = (await getEntry('site', 'site'))!.data;
     translate: 0 -50%;
   }
 
-  /* Fundo sólido: as pílulas ficam sobre a retícula e a troca de cor; o texto preto segue legível. */
   .pill {
     flex: none;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
-    border: 1.5px solid var(--c-ink);
-    background: var(--c-mao);
-    color: var(--c-ink); /* texto sobre amarelo é sempre preto, também no cabeçalho da tela 06 */
-    transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out);
+    border: 1.5px solid var(--c-line);
+    color: var(--c-text);
+    transition: border-color var(--dur-hover) var(--ease-out);
   }
 
   .bar :global(.lang-switch) {
     border: 0;
-    background: var(--c-ink);
-    color: var(--c-paper);
+    background: var(--c-action);
+    color: var(--c-on-action);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .pill:hover {
-      background: var(--c-ink);
-      color: var(--c-paper);
+      border-color: var(--c-brand-text);
     }
   }
 </style>

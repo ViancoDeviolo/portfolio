@@ -7,6 +7,9 @@ const VIEWPORTS = [{ width: 320, height: 640 }, { width: 640, height: 800 }];
 const noHScroll = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
+const settled = (page: Page) =>
+  page.locator('[data-hero] .name > span').evaluateAll((els) => Promise.all(els.flatMap((e) => e.getAnimations().map((a) => a.finished))));
+
 for (const vp of VIEWPORTS)
   for (const path of PAGES)
     test(`${vp.width}×${vp.height} ${path}: sem rolagem horizontal`, async ({ page }) => {
@@ -16,20 +19,21 @@ for (const vp of VIEWPORTS)
       await noHScroll(page);
     });
 
-for (const base of ['/', '/en/']) {
-  test(`320 ${base}: a dupla fica lado a lado`, async ({ page }) => {
+for (const base of ['/', '/en/'])
+  test(`320 ${base}: a capa cabe na largura e o nome inteiro também`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(base);
-    // mede a posição final: a entrada da capa (Hero.astro) aproxima as fotos até encostarem
-    await page.locator('.duo .figure').evaluateAll((els) => Promise.all(els.flatMap((e) => e.getAnimations().map((a) => a.finished))));
-    const [a, b] = await Promise.all(
-      [0, 1].map(async (i) => (await page.locator('.duo .figure').nth(i).boundingBox())!),
-    );
-    expect(Math.abs(a.y - b.y)).toBeLessThan(1);
-    expect(a.x + a.width).toBeLessThanOrEqual(b.x + 1);
-    expect(b.x + b.width).toBeLessThanOrEqual(320);
+    await page.evaluate(() => document.fonts.ready);
+    await settled(page);
+    await noHScroll(page);
+    const r = await page.locator('[data-hero] h1').evaluate((e) => e.getBoundingClientRect().toJSON());
+    expect(r.left).toBeGreaterThanOrEqual(0);
+    expect(r.right).toBeLessThanOrEqual(320);
+    for (const s of await page.locator('[data-hero] h1 > span').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
+      expect(s.left).toBeGreaterThanOrEqual(0);
+      expect(s.right).toBeLessThanOrEqual(320);
+    }
   });
-}
 
 test('na impressão o contato mostra o endereço inteiro do LinkedIn e do GitHub', async ({ page }) => {
   await page.goto('/');
@@ -90,11 +94,9 @@ for (const width of [360, 390, 768])
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
 
-const settled = (page: Page) =>
-  page.locator('.name > span, .duo .figure').evaluateAll((els) => Promise.all(els.flatMap((e) => e.getAnimations().map((a) => a.finished))));
 
 for (const base of ['/', '/en/']) {
-  test(`390 ${base}: na capa a divisa fica horizontal, amarelo em cima e laranja embaixo`, async ({ page, context }) => {
+  test(`390 ${base}: a capa fica no fundo P02, do topo ao fim`, async ({ page, context }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(base);
     await settled(page);
@@ -110,12 +112,11 @@ for (const base of ['/', '/en/']) {
       c.height = img.height;
       const g = c.getContext('2d')!;
       g.drawImage(img, 0, 0);
-      const x = Math.round(img.width / 2);
-      return [2, img.height - 3].map((y) => [...g.getImageData(x, y, 1, 1).data.slice(0, 3)]);
+      return [2, img.height - 3].map((y) => [...g.getImageData(Math.round(img.width / 2), y, 1, 1).data.slice(0, 3)]);
     }, png);
     const near = (rgb: number[], hex: number[]) => rgb.every((v, i) => Math.abs(v - hex[i]) <= 12);
-    expect(near(top, [0xff, 0xc8, 0x3d]), `topo ${top}`).toBe(true);
-    expect(near(bottom, [0xff, 0x5a, 0x1f]), `fim ${bottom}`).toBe(true);
+    expect(near(top, [0x0b, 0x0a, 0x10]), `topo ${top}`).toBe(true);
+    expect(near(bottom, [0x0b, 0x0a, 0x10]), `fim ${bottom}`).toBe(true);
   });
 
   for (const width of [360, 390])

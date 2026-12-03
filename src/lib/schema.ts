@@ -44,12 +44,12 @@ const sections = Object.fromEntries(
 export const siteSchema = z.object({
   name: str,
   tagline: l10n,
-  heroAlt: z.object({ casual: l10n, terno: l10n }),
   heroBadge: l10n,
+  concept: z.object({ lead: l10n, em: l10n, tail: l10n }), // frase da capa; o meio vai em <em>
+  heroFoot: z.array(l10n).length(3),
   sections: z.object(sections),
   studyingNow: z.array(l10n).min(1),
   about: l10n,
-  heroLabels: z.object({ mao: z.object({ title: l10n, sub: l10n }), ia: z.object({ title: l10n, sub: l10n }) }),
   nav: z.array(z.object({ id: z.enum(SECTION_IDS), label: l10n })).min(1),
   method: z.array(l10n).length(3),
   comparison: z.object({
@@ -65,6 +65,7 @@ export const siteSchema = z.object({
   // Rótulos da interface das telas 02 a 04.
   ui: z.object({
     next: l10n,
+    seeProjects: l10n,
     result: l10n,
     blocks: z.object({ asked: l10n, aiDid: l10n, iDecided: l10n }), // os três cartões da tela de projeto
     noAi: l10n, // bloco 1 dos projetos feitos sem IA
