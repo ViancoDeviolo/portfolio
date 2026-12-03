@@ -184,3 +184,30 @@ test('a página escurece até o preto antes da tela 04, sem cobrir texto da 03',
   });
   expect(hit).toBe(true);
 });
+
+const beam = (page: Page) => page.locator('[data-hero] [data-radar] .beam');
+
+test('radar gira em CSS', async ({ page }) => {
+  await page.goto('/');
+  await expect(beam(page)).toHaveCSS('animation-name', 'radar-sweep');
+  await expect(beam(page)).toHaveCSS('animation-duration', '8s');
+});
+
+test('radar parado com movimento reduzido', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const b = beam(page);
+  const name = await b.evaluate((el) => getComputedStyle(el).animationName);
+  const state = await b.evaluate((el) => getComputedStyle(el).animationPlayState);
+  expect(name === 'none' || state === 'paused').toBe(true);
+  const deg = await b.evaluate((el) => parseFloat(getComputedStyle(el).rotate));
+  expect(deg).toBeCloseTo(35, 0);
+});
+
+test('radar pausa fora da tela', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('[data-radar]')).not.toHaveAttribute('data-radar-paused', '');
+  await page.locator('#contact').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-radar]')).toHaveAttribute('data-radar-paused', '');
+  await expect(beam(page)).toHaveCSS('animation-play-state', 'paused');
+});

@@ -12,7 +12,7 @@ const SPIN = 0.08; // rad/s: uma volta a cada ~80 s, devagar
 const STAGGER = 0.35; // fração da passagem em que as partículas saem em tempos diferentes (o globo "se desmonta")
 const FRAME_STEP = 12; // px entre os pontos da moldura
 const DOT_FRAME = 5; // px
-const GLOBE_ALPHA = 0.55; // o globo da capa não briga com o texto (igual ao estático)
+const GLOBE_ALPHA = 0.4; // o globo da capa não briga com o texto (igual ao estático)
 const DOT_GLOBE = 0.022; // × raio, ponto da frente do globo
 const ease = gsap.parseEase('power3.inOut'); // movimento na tela: entra e sai devagar
 

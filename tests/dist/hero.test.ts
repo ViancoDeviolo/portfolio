@@ -60,4 +60,15 @@ describe('capa', () => {
     expect(radii).toEqual([...radii].sort((a, b) => a - b)); // os pontos só crescem: sem virada no meio
     expect(radii.at(-1)!).toBeLessThan(14 * 0.5); // os pontos não se fundem
   });
+
+  it('radar só na capa, aria-hidden', () => {
+    for (const file of ['index.html', 'en/index.html']) {
+      const $ = load(file);
+      expect($('[data-radar]').length).toBe(1);
+      const radar = $('[data-hero] [data-radar]');
+      expect(radar.length).toBe(1);
+      expect(radar.attr('aria-hidden')).toBe('true');
+      expect(radar.attr('style')).toBeUndefined();
+    }
+  });
 });

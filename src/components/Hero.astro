@@ -1,6 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import Halftone from './Halftone.astro';
+import Radar from './Radar.astro';
 import GlobeStatic from './GlobeStatic.astro';
 import { formatMonthYearShort } from '../lib/date';
 import type { Lang } from '../lib/i18n';
@@ -12,6 +13,7 @@ const contact = nav.find((n) => n.id === 'contact')!.label[lang];
 <section id="top" class="hero" data-hero data-tone="base" aria-labelledby="hero-name">
   <Halftone side="left" />
   <Halftone side="right" />
+  <Radar />
   <GlobeStatic />
   <div id="globe-stage"></div>
 
@@ -33,6 +35,13 @@ const contact = nav.find((n) => n.id === 'contact')!.label[lang];
 
 <script>
   import '../scripts/globe';
+
+  // Pausa a varredura do radar quando a capa sai da tela.
+  const hero = document.querySelector('[data-hero]');
+  const radar = document.querySelector('[data-radar]');
+  if (hero && radar) {
+    new IntersectionObserver(([e]) => radar.toggleAttribute('data-radar-paused', !e.isIntersecting)).observe(hero);
+  }
 </script>
 
 <style>
@@ -102,7 +111,7 @@ const contact = nav.find((n) => n.id === 'contact')!.label[lang];
   .hero :global([data-globe-static] svg) {
     width: 100%;
     height: 100%;
-    opacity: 0.55; /* não briga com o texto */
+    opacity: 0.4; /* não briga com o texto */
   }
 
   .note {
