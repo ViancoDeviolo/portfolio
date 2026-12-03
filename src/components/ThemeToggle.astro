@@ -63,6 +63,13 @@ const { label } = Astro.props as { label: string };
     stroke-linejoin: round;
   }
 
+  /* Hover: o ícone do outro tema ganha um fundo leve. :where() deixa o do tema atual (regra abaixo) vencer. */
+  @media (hover: hover) and (pointer: fine) {
+    .theme-toggle:hover :where(.knob) {
+      background: var(--c-line);
+    }
+  }
+
   /* O botão cheio é o tema atual. Troca instantânea: sem transição de cor. */
   :global(:root[data-theme='light']) .sun,
   :global(:root[data-theme='dark']) .moon {
