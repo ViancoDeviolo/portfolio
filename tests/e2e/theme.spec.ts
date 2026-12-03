@@ -109,6 +109,8 @@ test.describe('sistema claro', () => {
     await page.emulateMedia({ media: 'print' });
     // print.css tira os fundos e pinta tudo com --c-text: o texto sai no marinho-escuro do claro (#0b0d14), não no verde-claro do escuro.
     expect(await page.evaluate(() => getComputedStyle(document.body).color)).toBe('rgb(11, 13, 20)');
+    // as linhas finas que sobram no papel (contorno do selo de status) saem no cinza #4a4f63, não no #d6d6dc que some
+    expect(await page.locator('.badge').first().evaluate((e) => getComputedStyle(e).borderTopColor)).toBe('rgb(74, 79, 99)');
   });
 });
 
@@ -120,6 +122,16 @@ test.describe('sistema escuro', () => {
     await expect(html(page)).toHaveAttribute('data-theme', 'dark');
     expect(await bg(page)).toBe('rgb(4, 10, 6)');
     await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('troca instantânea: nenhuma transição de cor ao trocar o tema', async ({ page }) => {
+    await page.goto('/');
+    const running = await toggle(page).evaluate((b) => {
+      (b as HTMLButtonElement).click();
+      return document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => (a as CSSTransition).transitionProperty);
+    });
+    await expect(html(page)).toHaveAttribute('data-theme', 'light');
+    expect(running).toEqual([]);
   });
 
   test('globo troca de cor sem recarregar', async ({ page }) => {

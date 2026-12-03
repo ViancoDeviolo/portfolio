@@ -100,6 +100,13 @@ const { label } = Astro.props as { label: string };
     }
   }
 
+  /* Troca instantânea: durante o clique nenhuma transição (cor de link, borda de pílula) anima a mudança de tema. */
+  :global(:root[data-theme-switching] *),
+  :global(:root[data-theme-switching] *::before),
+  :global(:root[data-theme-switching] *::after) {
+    transition: none !important;
+  }
+
   /* Sem JS não há data-theme: o site segue o sistema e o botão some. */
   :global(:root:not([data-theme])) .theme-toggle {
     display: none;
@@ -127,7 +134,10 @@ const { label } = Astro.props as { label: string };
 
   btn?.addEventListener('click', () => {
     const next: Theme = html.dataset.theme === 'light' ? 'dark' : 'light';
+    html.toggleAttribute('data-theme-switching', true);
     html.dataset.theme = next;
+    void document.body.offsetHeight; // aplica as cores novas com as transições desligadas
+    html.removeAttribute('data-theme-switching');
     try {
       localStorage.setItem('theme', next);
     } catch {
