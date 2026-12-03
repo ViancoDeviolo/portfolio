@@ -216,21 +216,6 @@ a {
   background: var(--c-deep);
 }
 
-[data-tone='mao'] {
-  background: var(--c-mao);
-  color: var(--c-ink);
-}
-
-[data-tone='ia'] {
-  background: var(--c-ia);
-  color: var(--c-ink);
-}
-
-[data-tone='split'] {
-  background: linear-gradient(to right, var(--c-mao) 50%, var(--c-ia) 0);
-  color: var(--c-ink);
-}
-
 [data-tone='ink'] {
   --accent: var(--c-mao);
   background: var(--c-ink);

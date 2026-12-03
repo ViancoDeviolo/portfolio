@@ -75,12 +75,3 @@ export const spin = (x: number, y: number, z: number, angle: number, tilt: numbe
   const z1 = -x * Math.sin(angle) + z * Math.cos(angle);
   return [x1, y * Math.cos(tilt) - z1 * Math.sin(tilt), y * Math.sin(tilt) + z1 * Math.cos(tilt)];
 };
-
-/** Inverso de `spin` com giro 0: o ponto da frente da esfera que aparece em (sx, sy) na tela. */
-export const unproject = (sx: number, sy: number, tilt: number): [number, number, number] => {
-  const k = Math.min(1, 0.95 / Math.hypot(sx, sy)); // mantém o ponto dentro do disco
-  const x = sx * k;
-  const y = sy * k;
-  const sz = Math.sqrt(1 - x * x - y * y);
-  return [x, y * Math.cos(tilt) + sz * Math.sin(tilt), -y * Math.sin(tilt) + sz * Math.cos(tilt)];
-};
