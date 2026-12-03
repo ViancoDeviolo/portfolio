@@ -14,7 +14,7 @@ const { lang, title, description, route } = Astro.props;
 const updated = lang === 'pt' ? 'Última atualização: 23 de novembro de 2026' : 'Last updated: November 23, 2026';
 ---
 <Base lang={lang} title={`${title} · Lucas Cruz`} description={description} route={route}>
-  <article class="wrap legal" data-tone="paper">
+  <article class="wrap legal" data-tone="base">
     <div class="head">
       <h1>{title}</h1>
       <p class="updated"><time datetime="2026-11-23">{updated}</time></p>
@@ -37,8 +37,12 @@ const updated = lang === 'pt' ? 'Última atualização: 23 de novembro de 2026' 
   }
 
   .updated {
-    color: var(--c-muted); /* o body ficou escuro na Task 1; a Task 4 refaz a página legal */
+    color: var(--c-muted);
     font-size: var(--t-small);
+  }
+
+  .legal :global(a) {
+    color: var(--c-brand-text);
   }
 
   .legal :global(h2) {

@@ -27,10 +27,8 @@ const { nav, ui } = (await getEntry('site', 'site'))!.data;
     color: var(--c-text);
   }
 
-  .site-header:is([data-tone='deep'], [data-tone='ink']) {
+  .site-header[data-tone='deep'] {
     background: var(--c-deep);
-    --accent: var(--c-brand-text); /* o [data-tone='ink'] global ainda troca cor e anel de foco (até a Task 4) */
-    color: var(--c-text);
   }
 
   .bar {

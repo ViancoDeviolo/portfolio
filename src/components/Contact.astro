@@ -13,8 +13,8 @@ const ext = { rel: 'noopener noreferrer' };
   <p class="about">{about[lang]}</p>
 
   <div class="actions">
-    <a class="btn mao" href={contact.linkedin} {...ext}>LinkedIn <span aria-hidden="true">↗</span></a>
-    <a class="btn ia" href={contact.github} {...ext}>GitHub <span aria-hidden="true">↗</span></a>
+    <a class="btn primary" href={contact.linkedin} {...ext}>LinkedIn <span aria-hidden="true">↗</span></a>
+    <a class="btn outline-brand" href={contact.github} {...ext}>GitHub <span aria-hidden="true">↗</span></a>
     <span class="mail" data-email><Email lang={lang} /></span>
   </div>
   <a class="cv" href={cv} download>{ui.cv[lang]}</a>
@@ -62,19 +62,18 @@ const ext = { rel: 'noopener noreferrer' };
     transition: transform var(--dur-press) var(--ease-out), translate var(--dur-hover) var(--ease-out);
   }
 
-  /* Texto sobre amarelo e laranja é sempre preto. */
-  .btn.mao {
-    background: var(--c-mao);
-    color: var(--c-ink);
+  .btn.primary {
+    background: var(--c-action);
+    color: var(--c-on-action);
   }
 
-  .btn.ia {
-    background: var(--c-ia);
-    color: var(--c-ink);
+  .btn.outline-brand {
+    border: 1.5px solid var(--c-brand-text);
+    color: var(--c-brand-text);
   }
 
   .mail :global(a.email:not([hidden])) {
-    border: 1.5px solid var(--c-paper);
+    border: 1.5px solid var(--c-text);
     overflow-wrap: anywhere;
   }
 
@@ -100,6 +99,7 @@ const ext = { rel: 'noopener noreferrer' };
     align-items: center;
     min-height: var(--target);
     font-size: var(--t-small);
+    color: var(--c-brand-text);
   }
 
   .studying ul {
@@ -110,7 +110,7 @@ const ext = { rel: 'noopener noreferrer' };
 
   .studying li {
     padding-block: var(--s-3);
-    border-top: 1px solid color-mix(in srgb, var(--c-paper) 25%, transparent);
+    border-top: 1px solid var(--c-line);
     font-size: 1.125rem;
   }
 

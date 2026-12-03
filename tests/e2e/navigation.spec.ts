@@ -2,13 +2,13 @@ import { test, expect } from '@playwright/test';
 
 const PAGES = ['/', '/en/', '/privacidade/', '/en/privacy/', '/termos/', '/en/terms/'];
 
-for (const base of ['/', '/en/']) {
-  for (const name of [/Fundamentos|Fundamentals/, /Engenharia de IA|AI engineering/])
-    test(`${base}: rótulo ${name.source} da capa leva aos projetos`, async ({ page }) => {
+for (const [base, projects, contact] of [['/', 'Ver projetos', 'Contato'], ['/en/', 'See projects', 'Contact']]) {
+  for (const [label, id] of [[projects, 'projects'], [contact, 'contact']])
+    test(`${base}: botão "${label}" da capa leva a #${id}`, async ({ page }) => {
       await page.goto(base);
-      await page.locator('[data-hero]').getByRole('link', { name }).click();
-      await expect(page).toHaveURL(/#projects$/);
-      await expect(page.locator('#projects')).toBeInViewport();
+      await page.locator('[data-hero]').getByRole('link', { name: label, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`#${id}$`));
+      await expect(page.locator(`#${id}`)).toBeInViewport();
     });
 }
 

@@ -216,12 +216,6 @@ a {
   background: var(--c-deep);
 }
 
-[data-tone='ink'] {
-  --accent: var(--c-mao);
-  background: var(--c-ink);
-  color: var(--c-paper);
-}
-
 /* Título em dupla tipográfica (Title.astro): serifado em cima, Archivo embaixo. */
 /* O corpo segue a largura da coluna do título (cqi), para cada palavra caber inteira numa linha:
    o Archivo 900 mede cerca de 0,53em por letra; 18cqi cabe palavras de até 10 letras ("respostas.", "conversar."),
@@ -250,12 +244,12 @@ a {
   font-size: min(6.75rem, 15cqi);
 }
 
-[data-tone='ink'] .title .t-mao {
-  color: var(--c-mao);
+.title .t-mao {
+  color: var(--c-brand); /* título grande (>= 48 px): o roxo da identidade */
 }
 
-[data-tone='ink'] .title .t-ia {
-  color: var(--c-ia);
+.title .t-ia {
+  color: var(--c-text);
 }
 
 .kicker {

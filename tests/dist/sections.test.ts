@@ -7,6 +7,11 @@ import { SECTION_IDS } from '../../src/lib/i18n';
 const site = parse(readFileSync('src/content/site.yaml', 'utf8')).site;
 const AIS = ['Claude', 'GPT', 'Gemini', 'Copilot'] as const;
 
+const ABOUT = {
+  pt: 'Estou em transição de carreira para tecnologia. Curso Engenharia de Computação na UniFECAF, com formatura prevista para 2027, e busco um estágio em desenvolvimento para começar essa nova fase.',
+  en: "I'm transitioning into a career in tech. I study Computer Engineering at UniFECAF, graduating in 2027, and I'm looking for a software development internship to start this new chapter.",
+};
+
 describe.each([
   ['index.html', 'pt', '/lucas-cruz-cv.pdf', 'lucascruzcorp [arroba] gmail.com'],
   ['en/index.html', 'en', '/lucas-cruz-cv-en.pdf', 'lucascruzcorp [at] gmail.com'],
@@ -45,6 +50,21 @@ describe.each([
     expect(site.studyingNow).toHaveLength(3);
     for (const s of site.studyingNow) expect(c).toContain(s[lang]);
     expect(c).toContain(site.about[lang]);
+    expect(site.about[lang]).toBe(ABOUT[lang]);
+    expect(c).not.toContain('MAPFRE');
+  });
+
+  it('tela 04: fundo profundo, título Vamos/conversar e botões na ordem', () => {
+    expect($('#contact').attr('data-tone')).toBe('deep');
+    expect($('#contact h2 span.t-mao').text()).toBe(lang === 'pt' ? 'Vamos' : "Let's");
+    expect($('#contact h2 span.t-ia').text()).toBe(lang === 'pt' ? 'conversar.' : 'talk.');
+    const btns = $('#contact .actions a.btn');
+    expect(btns.length).toBe(2);
+    expect(btns.nodes[0].attrs.href).toContain('linkedin.com');
+    expect(btns.nodes[0].attrs.class).toBe('btn primary');
+    expect(btns.nodes[1].attrs.href).toContain('github.com');
+    expect(btns.nodes[1].attrs.class).toBe('btn outline-brand');
+    expect($('#contact .actions span.mail').length).toBe(1);
   });
 
   it('e-mail sem literal no HTML', () => {

@@ -9,7 +9,7 @@ const links = [
   { href: ROUTES.terms[lang], label: lang === 'pt' ? 'Termos de uso' : 'Terms of use' },
 ];
 ---
-<footer class="site-footer" data-tone="ink">
+<footer class="site-footer" data-tone="deep">
   <p>{name} · {ui.footerNote[lang]}</p>
   <ul>
     {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
@@ -18,16 +18,16 @@ const links = [
 </footer>
 
 <style>
-  /* Com a tela 06, o único fundo preto do site (spec 3.1). */
+  /* Mesmo fundo profundo do contato. */
   .site-footer {
-    --accent: var(--c-mao);
+    --accent: var(--c-brand-text);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--s-2) var(--s-5);
     padding: var(--s-5) var(--edge);
-    background: var(--c-ink);
-    color: color-mix(in srgb, var(--c-paper) 75%, var(--c-ink));
+    background: var(--c-deep);
+    color: var(--c-muted);
     font-size: var(--t-small);
   }
 
@@ -52,7 +52,7 @@ const links = [
 
   @media (hover: hover) and (pointer: fine) {
     a:hover {
-      color: var(--c-paper);
+      color: var(--c-text);
     }
   }
 </style>
