@@ -1,4 +1,4 @@
-// Gera public/og.png (1200x630): o nome em dupla sobre o fundo P02, com uma faixa de retícula roxa à direita.
+// Gera public/og.png (1200x630): o nome em dupla sobre o fundo escuro da T1, com uma faixa de retícula verde à direita.
 // Rodar uma vez da raiz: node scripts/og-image.mjs
 import sharp from 'sharp'; // dependência transitiva do Astro; não declarada de propósito
 
@@ -11,9 +11,9 @@ for (let i = 0; i < COLS; i++) {
 }
 // Fontes do sistema (as do site não estão instaladas): serifa itálica e sem serifa pesada bastam para a prévia.
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
-  <rect width="${W}" height="${H}" fill="#0B0A10"/>
-  <g fill="#7C3AED">${dots}</g>
-  <text x="80" y="370" fill="#F2F0FF" font-size="150"><tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">Lucas</tspan><tspan dx="30" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900">Cruz</tspan></text>
+  <rect width="${W}" height="${H}" fill="#040A06"/>
+  <g fill="#1FBF5B">${dots}</g>
+  <text x="80" y="370" fill="#D6FFE3" font-size="150"><tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic">Lucas</tspan><tspan dx="30" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900">Cruz</tspan></text>
 </svg>`;
 await sharp(Buffer.from(svg))
   .png({ palette: true, quality: 90, compressionLevel: 9 }) // sem metadados por padrão

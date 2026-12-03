@@ -25,7 +25,8 @@ const abs = (p: string) => new URL(p, Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0b0a10" />
+    <meta name="theme-color" content="#040a06" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     {route ? (
       <>
         <link rel="canonical" href={abs(path)} />

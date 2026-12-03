@@ -17,9 +17,9 @@
   }
 
   * {
-    color: #000 !important;
+    color: var(--c-text) !important;
     background: none !important;
-    border-color: #000 !important;
+    border-color: var(--c-line) !important;
   }
 
   body {
@@ -109,7 +109,7 @@
   #projects-title {
     display: block !important;
     margin-bottom: 3pt !important;
-    border-bottom: 0.5pt solid #000;
+    border-bottom: 0.5pt solid var(--c-text);
     font-family: var(--font-sans) !important;
     font-size: 12pt !important;
     font-weight: 600 !important;

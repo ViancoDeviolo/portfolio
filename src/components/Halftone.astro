@@ -8,7 +8,8 @@ const { side } = Astro.props as { side: 'left' | 'right' };
 <style>
   /* Tamanho fixo, presa à borda de fora: numa faixa estreita aparecem só as colunas maiores, sem encolher os pontos. */
   .halftone {
-    background: url('/halftone.svg') 100% 0 / 18rem auto no-repeat;
+    mask: url('/halftone.svg') 100% 0 / 18rem auto no-repeat;
+    background-color: var(--c-brand);
   }
 
   .halftone[data-halftone='left'] {

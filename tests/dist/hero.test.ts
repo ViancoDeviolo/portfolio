@@ -54,7 +54,7 @@ describe('capa', () => {
   it('retícula servida como arquivo gerado no build, compartilhada pelas duas faixas', () => {
     const svg = readFileSync('dist/halftone.svg', 'utf8');
     expect(svg).toMatch(/^<svg[^>]*viewBox=/);
-    expect(svg).toMatch(/fill="#7c3aed"/i);
+    expect(svg).not.toMatch(/fill="#/); // sem cor: a faixa usa o SVG como máscara e pinta com --c-brand
     const radii = [...svg.matchAll(/<pattern[^>]*>.*?r="([\d.]+)"/g)].map((m) => +m[1]);
     expect(radii.length).toBe(22);
     expect(radii).toEqual([...radii].sort((a, b) => a - b)); // os pontos só crescem: sem virada no meio

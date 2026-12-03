@@ -74,7 +74,6 @@
 
 html {
   scroll-padding-top: var(--header-h);
-  color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
