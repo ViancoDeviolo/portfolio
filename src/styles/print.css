@@ -19,7 +19,7 @@
   * {
     color: var(--c-text) !important;
     background: none !important;
-    border-color: var(--c-line) !important;
+    border-color: var(--c-muted) !important; /* no papel a linha fina do claro (#d6d6dc) some; o cinza do texto secundário aparece */
   }
 
   body {
