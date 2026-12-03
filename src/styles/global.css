@@ -2,11 +2,6 @@
 @import './tokens.css';
 
 @theme {
-  --color-mao: var(--c-mao);
-  --color-ia: var(--c-ia);
-  --color-ink: var(--c-ink);
-  --color-paper: var(--c-paper);
-  --color-ok: var(--c-ok);
   --color-bg: var(--c-bg);
   --color-deep: var(--c-deep);
   --color-card: var(--c-card);
@@ -265,8 +260,8 @@ a {
   align-items: center;
   min-height: var(--target);
   padding-inline: var(--s-4);
-  background: var(--c-ink);
-  color: var(--c-paper);
+  background: var(--c-action);
+  color: var(--c-on-action);
   font-weight: var(--weight-strong);
   border-radius: var(--s-2);
   text-decoration: none;

@@ -1,6 +1,7 @@
 # Portfólio Lucas Cruz — Redesign visual (3D e movimento)
 
 **Data:** 24/11/2026 · **Status:** aprovado pelo Lucas em 24/11/2026
+Alterada por `2026-12-03-portfolio-p02-unificado.md`
 **Substitui** no doc `2026-11-22-portfolio-design.md`: paleta e tipografia da seção 5, as subseções 7.2, 7.3 e 7.4, e o item de acessibilidade da seção 8. Todo o resto daquele doc continua valendo: conteúdo, i18n PT/EN, esquemas Zod, segurança, LGPD, CI e deploy.
 **Referências visuais aprovadas:** pasta `docs/redesign/` (PNG). São esboços estáticos: a composição e o tom são a referência, não as medidas exatas em pixel.
 

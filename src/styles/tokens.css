@@ -1,10 +1,4 @@
 :root {
-  /* Paleta do redesign: amarelo = à mão, laranja = IA, preto = neutro. Texto sobre amarelo/laranja é sempre --c-ink. */
-  --c-mao: #ffc83d;
-  --c-ia: #ff5a1f;
-  --c-ink: #0f0f10;
-  --c-paper: #edebe6;
-  --c-ok: #55db9c; /* só o selo "concluído" */
   /* Paleta P02: preto, roxo e verde neon. --c-brand nunca em texto < 48 px; --c-action só no clicável/vivo. */
   --c-bg: #0b0a10;
   --c-deep: #060509;
@@ -51,7 +45,6 @@
   /* Layout */
   --wrap: 80rem;
   --gut: clamp(1rem, 5.5vw, 5rem);
-  --band: clamp(10rem, 22vw, 24rem); /* largura da retícula da capa, centrada na tela */
   --edge: clamp(1rem, 3.4vw, 3rem); /* margem lateral da capa e do cabeçalho, de ponta a ponta */
   --target: 2.75rem;
 
