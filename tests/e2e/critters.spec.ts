@@ -7,10 +7,10 @@ const ready = async (page: Page) => {
   await expect(page.locator('[data-critter]').first()).toBeAttached({ timeout: 10_000 });
 };
 
-// Cada tela onde os bichinhos andam: capa, tela 02, cada projeto da tela 03, telas 04 a 06.
+// Cada tela onde os bichinhos andam: capa, cada projeto da tela 02, telas 03 e 04.
 const screens = (page: Page) =>
   page.evaluate(() =>
-    [...document.querySelectorAll('#top, #living, [data-ai-screen], #fundamentals, #workflow, #contact')].map((e) => '#' + e.id),
+    [...document.querySelectorAll('#top, [data-project-screen], #workflow, #contact')].map((e) => '#' + e.id),
   );
 
 const inView = (page: Page) =>

@@ -38,15 +38,9 @@
   [data-globe-static],
   #globe-stage,
   .hero .label,
-  #living,
   #workflow,
   .kicker,
-  .ai-intro,
   .more-media,
-  #fundamentals .intro,
-  .code,
-  .card.soon,
-  .card > p + p,
   figure.media,
   details,
   .links,
@@ -54,10 +48,8 @@
   [data-next],
   .next-steps,
   [data-media-frame],
-  .ai-screen [data-block='iDecided'],
-  .ai-screen [data-block='aiDid'],
-  .ai-screen [data-block='evidence'] .eyebrow,
-  .ai-screen [data-block='problem'] .eyebrow,
+  .project-screen [data-block],
+  .project-screen .result .eyebrow,
   .studying,
   .dusk,
   .cv,
@@ -65,10 +57,9 @@
     display: none !important;
   }
 
-  /* Entradas com a rolagem (scripts/reveal.ts) e inclinação dos cards não valem no papel. */
+  /* Entradas com a rolagem (scripts/reveal.ts) não valem no papel. */
   [data-reveal],
-  [data-answer],
-  [data-tilt] {
+  [data-answer] {
     opacity: 1 !important;
     translate: none !important;
     transform: none !important;
@@ -76,13 +67,13 @@
 
   .hero,
   .screen,
-  .ai-screen,
-  #fundamentals,
+  .project-screen,
   #contact,
-  .cards,
-  .card,
   .blocks,
-  .block,
+  .extras,
+  .result,
+  .aside,
+  .chips,
   .intro {
     display: block !important;
     min-height: 0 !important;
@@ -107,7 +98,7 @@
   }
 
   .title,
-  #ai-title {
+  #projects-title {
     display: block !important;
     margin-bottom: 3pt !important;
     border-bottom: 0.5pt solid #000;
@@ -124,14 +115,12 @@
     font: inherit !important;
   }
 
-  .ai-screen,
-  .card {
+  .project-screen {
     margin-bottom: 4pt !important;
     break-inside: avoid;
   }
 
-  .ai-screen h3,
-  .card h3 {
+  .project-screen h3 {
     display: inline;
     margin-right: 4pt;
     font-family: var(--font-sans) !important;
@@ -146,8 +135,19 @@
     font-size: 7.5pt !important;
   }
 
-  .card > p,
-  .block > p {
+  .stack li {
+    min-height: 0 !important;
+    padding: 0 4pt 0 0 !important;
+    border: 0 !important;
+    font-size: 7.5pt !important;
+  }
+
+  .project-screen h3 > span {
+    display: inline !important;
+    font: inherit !important;
+  }
+
+  .project-screen .context {
     font-size: 9pt !important;
   }
 

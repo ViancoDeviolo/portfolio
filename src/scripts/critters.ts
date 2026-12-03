@@ -6,13 +6,13 @@ import { SPRITES, EXTRA_NAMES, PROJECT_CRITTERS, spriteRects, spriteFrame1, type
 import { reduce } from './reveal';
 
 const AVOID = ':is(h1, h2, h3, p, li, pre, td, th, dt, dd, summary, a, button, img, video, [data-critter-avoid]):not([data-critter])';
-const STAGES = '#top, #living, [data-ai-screen], #fundamentals, #workflow, #contact';
+const STAGES = '#top, [data-project-screen], #workflow, #contact';
 const PAD = 8; // folga em volta do que é evitado
 const FOLLOW = 320; // o de projeto só segue um cursor que chegou perto
 const FRAME_MS = 300;
 const MAX_DT = 0.05; // aba que volta do fundo não teletransporta ninguém
 const EDGE = 4; // no toque, encostado na borda
-const INKS = ['mao', 'ia', 'paper']; // tela 06 (fundo preto)
+const INKS = ['mao', 'ia', 'paper']; // tela 04 (contato, fundo profundo)
 
 type Live = Critter & {
   el: HTMLElement;

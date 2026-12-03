@@ -16,7 +16,7 @@ team:
   role:
     pt: Liderei a equipe, integrei os módulos, operei a AWS e revisei os PRs. Fiz o core (contratos), arapuca, pathfinder (fuzzy, ACO e Dijkstra), painel e formigueiro, o twin (configuração, mitigação e capturas), apps/, CI, deploy na AWS, a documentação e a implementação final de intel e sensor. Na equipe, Rafael fez intel e sensor, Kawe a planta da casa do twin, Kauã o replay determinístico e duas ADRs, e Gustavo o login do painel.
     en: I led the team, integrated the modules, ran the AWS setup and reviewed the PRs. I built the core (contracts), arapuca, pathfinder (fuzzy logic, ACO and Dijkstra), the dashboard and the ant colony, the twin (configuration, mitigation and captures), apps/, CI, the AWS deploy, the docs and the final implementation of intel and sensor. On the team, Rafael built intel and sensor, Kawe the twin's house floor plan, Kauã the deterministic replay and two ADRs, and Gustavo the dashboard login.
-stack: [Python, JavaScript, Docker, AWS, pytest]
+stack: [Python, JavaScript, Docker, AWS, pytest, Claude, Claude Code]
 media:
   - kind: video
     src: /media/arapuca/arapuca-rota-prevista.mp4

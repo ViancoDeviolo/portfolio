@@ -6,7 +6,7 @@ import type { Lang, SectionId } from '../lib/i18n';
 interface Props {
   id: SectionId;
   lang: Lang;
-  tone: 'mao' | 'ia' | 'split' | 'ink'; // fundo da tela; o cabeçalho copia o tom (scripts/header-tone.ts)
+  tone: 'base' | 'deep'; // fundo da tela (base: o do body); o cabeçalho copia o tom (scripts/header-tone.ts)
   heading?: boolean; // false: a tela desenha o próprio h2
 }
 

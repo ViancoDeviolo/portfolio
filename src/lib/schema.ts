@@ -34,7 +34,7 @@ const common = {
 
 export const projectSchema = z.discriminatedUnion('side', [
   z.object({ ...common, side: z.literal('fund'), proves: l10n, anchor: z.boolean().optional() }),
-  z.object({ ...common, side: z.literal('ia'), aiDid: l10n, iDecided: l10n, iDecidedLabel: l10n.optional() }),
+  z.object({ ...common, side: z.literal('ia'), asked: l10n.optional(), aiDid: l10n, iDecided: l10n, iDecidedLabel: l10n.optional() }),
 ]);
 
 const sections = Object.fromEntries(
@@ -62,13 +62,12 @@ export const siteSchema = z.object({
   }),
   evolution: z.array(z.object({ label: l10n, before: l10n, after: l10n })).min(1),
   contact: z.object({ emailUser: str, emailDomain: str, linkedin: z.url(), github: z.url() }),
-  // Rótulos da interface das telas 02 a 06.
+  // Rótulos da interface das telas 02 a 04.
   ui: z.object({
-    legend: z.object({ mao: l10n, ia: l10n }),
     next: l10n,
     result: l10n,
-    codeBy: l10n,
-    nextCard: z.object({ kicker: l10n, title: l10n, body: l10n }),
+    blocks: z.object({ asked: l10n, aiDid: l10n, iDecided: l10n }), // os três cartões da tela de projeto
+    noAi: l10n, // bloco 1 dos projetos feitos sem IA
     request: l10n,
     answerOf: l10n,
     highlight: l10n,

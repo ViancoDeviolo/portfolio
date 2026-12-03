@@ -10,7 +10,7 @@ aiDid:
 iDecided:
   pt: Modelei o AS-IS e o TO-BE, defini os agentes e validei as respostas também no ChatGPT. As regras do legado ficam em Python, numa verificação determinística que escolhe a rota de emissão.
   en: I modeled the AS-IS and TO-BE, defined the agents and also checked the answers in ChatGPT. The legacy rules live in Python, in a deterministic check that picks the issuing route.
-stack: [Python, CrewAI]
+stack: [Python, CrewAI, Claude, ChatGPT]
 media:
   - kind: image
     src: /media/renovacao-apolices/crewai-comparativo.webp

@@ -3,12 +3,11 @@ import { createRoot } from 'react-dom/client';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { BufferAttribute, BufferGeometry, MathUtils, ShaderMaterial, setConsoleFunction } from 'three';
 import { gsap } from 'gsap';
-import { fibonacciSphere, frameTargets, particleCount, spin, stagePosition, unproject } from '../../lib/globe';
+import { fibonacciSphere, frameTargets, particleCount, spin, stagePosition } from '../../lib/globe';
 import { useScrollStage } from './useScrollStage';
 
 const TILT = 0.4; // a mesma inclinação do globo estático (GlobeStatic.astro)
 const IN_BOX = 160 / 163; // raio do globo dentro da caixa do SVG estático
-const TAG_R = 0.8; // as etiquetas giram numa esfera um pouco menor: na borda do globo a pílula sairia da tela
 const SPIN = 0.08; // rad/s: uma volta a cada ~80 s, devagar
 const STAGGER = 0.35; // fração da passagem em que as partículas saem em tempos diferentes (o globo "se desmonta")
 const FRAME_STEP = 12; // px entre os pontos da moldura
@@ -17,7 +16,6 @@ const DOT_GLOBE = 0.022; // × raio, ponto da frente do globo
 const ease = gsap.parseEase('power3.inOut'); // movimento na tela: entra e sai devagar
 
 type Stop = { name: string; el: Element; frame: boolean };
-type Tag = { li: HTMLElement; a: HTMLElement; px: number; py: number; p: [number, number, number] };
 
 const vertexShader = /* glsl */ `
   uniform float uSize;
@@ -44,7 +42,6 @@ setConsoleFunction((level: 'log' | 'warn' | 'error', msg: string, ...rest: unkno
 });
 
 const html = document.documentElement;
-const desktop = matchMedia('(min-width: 64rem)'); // abaixo disso as etiquetas ficam em lista, fora do globo
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 
 function Particles() {
@@ -52,8 +49,7 @@ function Particles() {
   const stops = useMemo<Stop[]>(
     () => [
       { name: 'hero', el: document.querySelector('[data-hero] [data-globe-static]')!, frame: false },
-      { name: 'living', el: document.querySelector('#living [data-globe-static]')!, frame: false },
-      ...[...document.querySelectorAll('[data-ai-screen]')].map((a) => ({
+      ...[...document.querySelectorAll('[data-project-screen]')].map((a) => ({
         name: `frame:${a.id.slice(2)}`,
         el: a.querySelector('[data-media-frame]')!,
         frame: true,
@@ -79,18 +75,7 @@ function Particles() {
   );
   const frames = useRef(new Map<string, Float32Array>());
 
-  // Etiquetas da tela 02: o ponto da esfera onde cada uma está no esboço (posição do CSS, lida antes de mexer).
-  const tags = useMemo<Tag[]>(() => {
-    const box = document.querySelector<HTMLElement>('#living .tags');
-    if (!box || !desktop.matches) return []; // shortcut: decide uma vez na montagem; mudar de largura depois só volta à lista
-    return [...box.querySelectorAll<HTMLElement>(':scope > li')].map((li) => {
-      const px = li.offsetLeft / box.offsetWidth;
-      const py = li.offsetTop / box.offsetHeight;
-      return { li, a: li.querySelector('a')!, px, py, p: unproject(((px - 0.5) * 2) / (IN_BOX * TAG_R), (-(py - 0.5) * 2) / (IN_BOX * TAG_R), TILT) };
-    });
-  }, []);
-
-  const s = useRef({ angle: 0, speed: SPIN, yaw: 0, tilt: TILT, mx: 0, my: 0, paused: false, u: -1, state: '', frameEl: null as Element | null });
+  const s = useRef({ angle: 0, yaw: 0, tilt: TILT, mx: 0, my: 0, u: -1, state: '', frameEl: null as Element | null });
 
   useEffect(() => {
     const st = s.current;
@@ -99,29 +84,13 @@ function Particles() {
       st.mx = (e.clientX / innerWidth) * 2 - 1;
       st.my = (e.clientY / innerHeight) * 2 - 1;
     };
-    const pause = () => (st.paused = true);
-    const resume = () => (st.paused = false);
     addEventListener('pointermove', move, { passive: true });
-    const box = document.querySelector('#living .tags');
-    box?.addEventListener('focusin', pause);
-    box?.addEventListener('focusout', resume);
-    for (const t of document.querySelectorAll('[data-living-tag]')) {
-      t.addEventListener('pointerenter', pause);
-      t.addEventListener('pointerleave', resume);
-    }
     return () => {
       removeEventListener('pointermove', move);
-      box?.removeEventListener('focusin', pause);
-      box?.removeEventListener('focusout', resume);
-      for (const t of document.querySelectorAll('[data-living-tag]')) {
-        t.removeEventListener('pointerenter', pause);
-        t.removeEventListener('pointerleave', resume);
-      }
-      for (const t of tags) t.li.style.cssText = '';
       html.removeAttribute('data-globe-state');
       st.frameEl?.removeAttribute('data-globe-frame');
     };
-  }, [tags]);
+  }, []);
 
   // Onde cada parada está agora na tela, em px a partir do centro do canvas (y para cima).
   const place = (stop: Stop) => {
@@ -141,8 +110,7 @@ function Particles() {
   useFrame((_, delta) => {
     const st = s.current;
     const dt = Math.min(delta, 0.1);
-    st.speed = MathUtils.damp(st.speed, st.paused ? 0 : SPIN, 6, dt); // pausa no hover sem tranco
-    st.angle += st.speed * dt;
+    st.angle += SPIN * dt;
     st.yaw = MathUtils.damp(st.yaw, st.mx * 0.3, 3, dt); // segue o mouse com atraso, como uma mola
     st.tilt = MathUtils.damp(st.tilt, TILT + st.my * 0.12, 3, dt);
 
@@ -176,7 +144,7 @@ function Particles() {
     const te = ease(t);
     material.uniforms.uSize.value = MathUtils.lerp(A.dot, B.dot, te) * viewport.dpr;
 
-    // Estado nomeado (hero, living, frame:<id>) e a moldura que as partículas ocupam.
+    // Estado nomeado (hero, frame:<id>) e a moldura que as partículas ocupam.
     const cur = stops[te < 0.5 ? from : to];
     if (cur.name !== st.state) {
       st.state = cur.name;
@@ -184,29 +152,6 @@ function Particles() {
       st.frameEl?.removeAttribute('data-globe-frame');
       st.frameEl = cur.frame ? cur.el : null;
       st.frameEl?.setAttribute('data-globe-frame', '');
-    }
-
-    // Etiquetas presas ao globo da tela 02: maiores na frente, somem atrás e fora da tela 02.
-    const w = from === 1 ? 1 - te : to === 1 ? te : 0;
-    if (tags.length) {
-      const box = tags[0].li.parentElement!;
-      const bw = box.offsetWidth;
-      const bh = box.offsetHeight;
-      const R = (bw / 2) * IN_BOX * TAG_R;
-      for (const tag of tags) {
-        if (!desktop.matches) {
-          tag.li.style.cssText = '';
-          continue;
-        }
-        const [x, y, z] = spin(tag.p[0], tag.p[1], tag.p[2], angle, st.tilt);
-        const dx = bw / 2 + x * R - tag.px * bw;
-        const dy = bh / 2 - y * R - tag.py * bh;
-        const o = MathUtils.smoothstep(z, -0.15, 0.3) * w;
-        tag.li.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${(0.85 + 0.15 * Math.max(z, 0)).toFixed(3)})`;
-        tag.li.style.opacity = o.toFixed(3);
-        tag.li.style.zIndex = String(Math.round(5 + 4 * z)); // 1 a 9: a da frente por cima, sempre sob o cabeçalho (10)
-        tag.li.style.pointerEvents = o < 0.3 ? 'none' : '';
-      }
     }
   });
 
@@ -227,7 +172,7 @@ export default function GlobeScene() {
       },
       { rootMargin: '25% 0px' },
     );
-    for (const el of document.querySelectorAll('#top, #living, #ai')) io.observe(el);
+    for (const el of document.querySelectorAll('#top, #projects')) io.observe(el);
     return () => {
       document.removeEventListener('visibilitychange', on);
       io.disconnect();

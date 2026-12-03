@@ -45,8 +45,8 @@ describe('capa', () => {
       expect(hero).toContain(heroLabels[side].title[lang]);
       expect(hero).toContain(heroLabels[side].sub[lang]);
     }
-    expect($('[data-hero] a[href=#fundamentals]').text()).toContain(heroLabels.mao.title[lang]);
-    expect($('[data-hero] a[href=#ai]').text()).toContain(heroLabels.ia.title[lang]);
+    expect($('[data-hero] a[href=#projects]').text()).toContain(heroLabels.mao.title[lang]);
+    expect($('[data-hero] a[href=#projects]').text()).toContain(heroLabels.ia.title[lang]);
     for (const ai of ['Claude', 'GPT', 'Gemini', 'Copilot']) expect(hero).not.toContain(ai);
 
     // selo "portfólio vivo · projetos em evolução · nov 2026" (spec §4)

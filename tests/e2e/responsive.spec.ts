@@ -136,7 +136,7 @@ for (const base of ['/', '/en/']) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(base);
     const targets = page.locator('.site-header :is(.pill, .lang-switch)');
-    expect(await targets.count()).toBe(5); // quatro pílulas e o PT / EN
+    expect(await targets.count()).toBe(4); // três pílulas e o PT / EN
     for (const t of await targets.all()) {
       await t.scrollIntoViewIfNeeded(); // a faixa das pílulas rola de lado se não couber
       await expect(t).toBeVisible();

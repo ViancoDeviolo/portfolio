@@ -211,6 +211,11 @@ a {
   overflow-x: clip;
 }
 
+/* Telas com tom "base" não pintam fundo: fica o do body. */
+[data-tone='deep'] {
+  background: var(--c-deep);
+}
+
 [data-tone='mao'] {
   background: var(--c-mao);
   color: var(--c-ink);

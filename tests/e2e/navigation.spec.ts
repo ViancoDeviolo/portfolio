@@ -3,19 +3,13 @@ import { test, expect } from '@playwright/test';
 const PAGES = ['/', '/en/', '/privacidade/', '/en/privacy/', '/termos/', '/en/terms/'];
 
 for (const base of ['/', '/en/']) {
-  test(`${base}: metade casual leva a Fundamentos`, async ({ page }) => {
-    await page.goto(base);
-    await page.getByRole('link', { name: /Fundamentos|Fundamentals/ }).first().click();
-    await expect(page).toHaveURL(/#fundamentals$/);
-    await expect(page.locator('#fundamentals')).toBeInViewport();
-  });
-
-  test(`${base}: metade de terno leva a Engenharia de IA`, async ({ page }) => {
-    await page.goto(base);
-    await page.getByRole('link', { name: /Engenharia de IA|AI engineering/ }).first().click();
-    await expect(page).toHaveURL(/#ai$/);
-    await expect(page.locator('#ai')).toBeInViewport();
-  });
+  for (const name of [/Fundamentos|Fundamentals/, /Engenharia de IA|AI engineering/])
+    test(`${base}: rótulo ${name.source} da capa leva aos projetos`, async ({ page }) => {
+      await page.goto(base);
+      await page.locator('[data-hero]').getByRole('link', { name }).click();
+      await expect(page).toHaveURL(/#projects$/);
+      await expect(page.locator('#projects')).toBeInViewport();
+    });
 }
 
 // Só HTTP: independe do navegador, roda num projeto.
