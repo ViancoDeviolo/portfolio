@@ -1,6 +1,6 @@
 ﻿# Portfólio Lucas Cruz
 
-Fonte da verdade: docs/superpowers/specs/2026-11-22-portfolio-design.md (aprovado). Para o visual, vale docs/superpowers/specs/2026-11-24-portfolio-redesign-visual-design.md, que substitui as partes visuais da anterior.
+Fonte da verdade: docs/superpowers/specs/2026-11-22-portfolio-design.md (aprovado). Para o visual, valem docs/superpowers/specs/2026-12-03-portfolio-t1-radar.md (paleta T1, radar e fonte mono) e docs/superpowers/specs/2026-12-03-portfolio-tema-claro-escuro.md (modo claro e botão de tema), que substituem as partes visuais das anteriores; o conteúdo de docs/superpowers/specs/2026-12-03-portfolio-p02-unificado.md continua valendo.
 Obrigatório: docs/CONFORMIDADE.md. Precedência de skills: docs/GUIA-SKILLS.md.
 
 ## Ferramentas e precedência
