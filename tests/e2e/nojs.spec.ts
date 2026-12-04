@@ -8,6 +8,16 @@ const cases = [
   { base: '/en/', other: '/', at: 'at' },
 ];
 
+for (const [colorScheme, bg] of [['light', 'rgb(255, 255, 255)'], ['dark', 'rgb(4, 10, 6)']] as const)
+  test.describe(`sistema ${colorScheme}`, () => {
+    test.use({ colorScheme });
+    test('sem JS segue o sistema e esconde o botão', async ({ page }) => {
+      await page.goto('/');
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(bg);
+      await expect(page.locator('.theme-toggle')).toBeHidden();
+    });
+  });
+
 for (const { base, other, at } of cases) {
   test.describe(`${base} sem JS`, () => {
     test('as três telas aparecem com título e conteúdo', async ({ page }) => {

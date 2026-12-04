@@ -22,10 +22,13 @@ const abs = (p: string) => new URL(p, Astro.site).href;
 <html lang={lang === 'pt' ? 'pt-BR' : 'en'}>
   <head>
     <meta charset="utf-8" />
+    {/* Tema antes da primeira pintura (sem piscar): a regra de initialTheme em src/scripts/theme.ts. Entra na CSP por hash. */}
+    <script is:inline>try{var s=localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=s==='light'||s==='dark'?s:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0b0a10" />
+    <meta name="theme-color" content="#040a06" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     {route ? (
       <>
         <link rel="canonical" href={abs(path)} />

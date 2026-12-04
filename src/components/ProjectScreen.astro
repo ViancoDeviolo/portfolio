@@ -142,7 +142,9 @@ const nn = (n: number) => String(n).padStart(2, '0');
   .context {
     max-width: 36rem;
     color: var(--c-muted);
+    font-family: var(--font-mono);
     font-size: var(--t-small);
+    letter-spacing: 0.04em;
     line-height: 1.55;
   }
 
@@ -181,6 +183,7 @@ const nn = (n: number) => String(n).padStart(2, '0');
     padding-inline: var(--s-3);
     border: 1px solid var(--c-line);
     border-radius: 999px;
+    font-family: var(--font-mono);
     font-size: var(--t-label);
     font-weight: 600;
   }
@@ -227,9 +230,10 @@ const nn = (n: number) => String(n).padStart(2, '0');
     color: var(--c-brand-text);
   }
 
-  /* O rótulo da decisão se destaca em branco: o neon fica só para o que é clicável. */
+  /* Rótulo da decisão: no claro, sublinhado amarelo de 3 px (--c-decided-line); no escuro a linha é transparente. */
   .block[data-block='iDecided'] > .eyebrow {
-    color: var(--c-text);
+    text-decoration: underline 3px var(--c-decided-line);
+    text-underline-offset: 0.35em;
   }
 
   .block > p:not(.eyebrow) {

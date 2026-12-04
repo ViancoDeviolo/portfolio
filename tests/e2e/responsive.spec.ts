@@ -96,7 +96,8 @@ for (const width of [360, 390, 768])
 
 
 for (const base of ['/', '/en/']) {
-  test(`390 ${base}: a capa fica no fundo P02, do topo ao fim`, async ({ page, context }) => {
+  test(`390 ${base}: a capa fica no fundo T1, do topo ao fim`, async ({ page, context }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(base);
     await settled(page);
@@ -115,8 +116,8 @@ for (const base of ['/', '/en/']) {
       return [2, img.height - 3].map((y) => [...g.getImageData(Math.round(img.width / 2), y, 1, 1).data.slice(0, 3)]);
     }, png);
     const near = (rgb: number[], hex: number[]) => rgb.every((v, i) => Math.abs(v - hex[i]) <= 12);
-    expect(near(top, [0x0b, 0x0a, 0x10]), `topo ${top}`).toBe(true);
-    expect(near(bottom, [0x0b, 0x0a, 0x10]), `fim ${bottom}`).toBe(true);
+    expect(near(top, [0x04, 0x0a, 0x06]), `topo ${top}`).toBe(true);
+    expect(near(bottom, [0x04, 0x0a, 0x06]), `fim ${bottom}`).toBe(true);
   });
 
   for (const width of [360, 390])
@@ -151,3 +152,14 @@ for (const base of ['/', '/en/']) {
     }
   });
 }
+
+test('moldura de sistema em DM Mono', async ({ page }) => {
+  const fonts: string[] = [];
+  page.on('request', (r) => { if (r.url().includes('.woff2')) fonts.push(r.url()); });
+  await page.goto('/');
+  const fam = (sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).fontFamily);
+  for (const sel of ['.pill', '#projects-title', '[data-counter]', '[data-living-note]', '[data-project-screen] .block > .eyebrow'])
+    expect(await fam(sel), sel).toContain('DM Mono');
+  for (const sel of ['h1', '.concept']) expect(await fam(sel), sel).not.toContain('DM Mono');
+  expect(fonts.filter((u) => new URL(u).origin !== new URL(page.url()).origin)).toEqual([]);
+});

@@ -77,6 +77,7 @@ export const siteSchema = z.object({
     cv: l10n,
     footerNote: l10n,
     navLabel: l10n,
+    lightMode: l10n,
   }),
   statusLabels: z.object(Object.fromEntries(STATUS.map((s) => [s, l10n])) as Record<(typeof STATUS)[number], typeof l10n>),
 });

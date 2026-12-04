@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { BufferAttribute, BufferGeometry, MathUtils, ShaderMaterial, setConsoleFunction } from 'three';
+import { BufferAttribute, BufferGeometry, Color, LinearSRGBColorSpace, MathUtils, ShaderMaterial, setConsoleFunction } from 'three';
 import { gsap } from 'gsap';
 import { fibonacciSphere, frameTargets, particleCount, spin, stagePosition } from '../../lib/globe';
 import { useScrollStage } from './useScrollStage';
@@ -12,7 +12,7 @@ const SPIN = 0.08; // rad/s: uma volta a cada ~80 s, devagar
 const STAGGER = 0.35; // fração da passagem em que as partículas saem em tempos diferentes (o globo "se desmonta")
 const FRAME_STEP = 12; // px entre os pontos da moldura
 const DOT_FRAME = 5; // px
-const GLOBE_ALPHA = 0.55; // o globo da capa não briga com o texto (igual ao estático)
+const GLOBE_ALPHA = 0.4; // o globo da capa não briga com o texto (igual ao estático)
 const DOT_GLOBE = 0.022; // × raio, ponto da frente do globo
 const ease = gsap.parseEase('power3.inOut'); // movimento na tela: entra e sai devagar
 
@@ -20,7 +20,7 @@ type Stop = { name: string; el: Element; frame: boolean };
 
 const vertexShader = /* glsl */ `
   uniform float uSize;
-  uniform float uAlpha; // 0,55 no globo da capa, 1 na moldura
+  uniform float uAlpha; // 0,4 no globo da capa, 1 na moldura
   varying float vAlpha;
   void main() {
     float d = position.z * 0.5 + 0.5; // 0 atrás, 1 na frente
@@ -30,12 +30,22 @@ const vertexShader = /* glsl */ `
   }
 `;
 const fragmentShader = /* glsl */ `
+  uniform vec3 uColor; // --c-brand
   varying float vAlpha;
   void main() {
     if (length(gl_PointCoord - 0.5) > 0.5) discard;
-    gl_FragColor = vec4(0.486, 0.227, 0.929, vAlpha); // #7c3aed
+    gl_FragColor = vec4(uColor, vAlpha);
   }
 `;
+
+/** A cor da marca no tema atual, como está no CSS. */
+export const readBrand = (): string => getComputedStyle(document.documentElement).getPropertyValue('--c-brand').trim();
+// O shader escreve a cor crua, sem conversão de espaço de cor: ler o hex como linear guarda os números do sRGB.
+// Token vazio (CSS ainda não aplicado) mantém a cor que já estava.
+const paintBrand = (c: Color) => {
+  const brand = readBrand();
+  return brand ? c.setStyle(brand, LinearSRGBColorSpace) : c;
+};
 
 // shortcut: o R3F 9.8 ainda cria um THREE.Clock, obsoleto desde o three r183; cala só esse aviso
 // (os outros seguem para o console). Remover quando o R3F passar a usar THREE.Timer.
@@ -72,10 +82,17 @@ function Particles() {
     return g;
   }, [n]);
   const material = useMemo(
-    () => new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { uSize: { value: 4 }, uAlpha: { value: GLOBE_ALPHA } }, transparent: true, depthTest: false, depthWrite: false }),
+    () => new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { uSize: { value: 4 }, uAlpha: { value: GLOBE_ALPHA }, uColor: { value: paintBrand(new Color()) } }, transparent: true, depthTest: false, depthWrite: false }),
     [],
   );
   const frames = useRef(new Map<string, Float32Array>());
+
+  // O botão de tema troca o data-theme do <html>: o globo relê a cor da marca sem recarregar.
+  useEffect(() => {
+    const mo = new MutationObserver(() => paintBrand(material.uniforms.uColor.value));
+    mo.observe(html, { attributeFilter: ['data-theme'] });
+    return () => mo.disconnect();
+  }, [material]);
 
   const s = useRef({ angle: 0, yaw: 0, tilt: TILT, mx: 0, my: 0, u: -1, state: '', frameEl: null as Element | null });
 

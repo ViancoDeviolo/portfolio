@@ -1,15 +1,22 @@
 :root {
-  /* Paleta P02: preto, roxo e verde neon. --c-brand nunca em texto < 48 px; --c-action só no clicável/vivo. */
-  --c-bg: #0b0a10;
-  --c-deep: #060509;
-  --c-card: #17141f;
-  --c-text: #f2f0ff;
-  --c-muted: #a09cb0;
-  --c-line: #2a2635;
-  --c-brand: #7c3aed;
-  --c-brand-text: #a78bfa;
-  --c-action: #c6ff00;
-  --c-on-action: #0b0a10;
+  /* Paleta T1 (escuro), o padrão. Os quatro blocos de tema definem os mesmos tokens; cor só aqui (tests/unit/no-hardcoded-color.test.ts).
+     Os três verdes não se trocam: --c-brand é identidade (nunca botão nem texto < 48 px), --c-brand-text é a identidade em texto,
+     --c-action só no clicável ou vivo. Texto corrido sempre --c-text. No claro, o amarelo (--c-action) só preenche, nunca é texto nem linha fina. */
+  color-scheme: dark;
+  --c-bg: #040a06;
+  --c-deep: #020503;
+  --c-card: #0b1a10;
+  --c-text: #d6ffe3;
+  --c-muted: #7fa88c;
+  --c-line: #173a24;
+  --c-brand: #1fbf5b;
+  --c-brand-text: #5cff9e;
+  --c-action: #39ff88;
+  --c-on-action: #04120a;
+  --c-decided-line: transparent;
+  --radar-ring: 0.35;
+  --radar-axis: 0.25;
+  --radar-beam: 0.55;
   --accent: var(--c-brand-text); /* cor do anel de foco */
   --header-h: 4.5rem; /* altura fixa do cabeçalho; também é o scroll-padding */
 
@@ -58,5 +65,66 @@
 @media (max-width: 47.99rem) {
   :root {
     --header-h: 6.75rem;
+  }
+}
+
+/* Claro: branco, marinho e amarelo. Escolhido no botão (data-theme). */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --c-bg: #ffffff;
+  --c-deep: #f2f2f2;
+  --c-card: #efefef;
+  --c-text: #0b0d14;
+  --c-muted: #4a4f63;
+  --c-line: #d6d6dc;
+  --c-brand: #141a3e;
+  --c-brand-text: #141a3e;
+  --c-action: #f6c760;
+  --c-on-action: #0b0d14;
+  --c-decided-line: var(--c-action);
+  --radar-ring: 0.18;
+  --radar-axis: 0.12;
+  --radar-beam: 0.3;
+}
+
+/* Claro do sistema, quando não há escolha salva (e sem JS). */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --c-bg: #ffffff;
+    --c-deep: #f2f2f2;
+    --c-card: #efefef;
+    --c-text: #0b0d14;
+    --c-muted: #4a4f63;
+    --c-line: #d6d6dc;
+    --c-brand: #141a3e;
+    --c-brand-text: #141a3e;
+    --c-action: #f6c760;
+    --c-on-action: #0b0d14;
+    --c-decided-line: var(--c-action);
+    --radar-ring: 0.18;
+    --radar-axis: 0.12;
+    --radar-beam: 0.3;
+  }
+}
+
+/* Impressão e PDF sempre no claro: :root:root (0,2,0) vem por último e vence [data-theme]. */
+@media print {
+  :root:root {
+    color-scheme: light;
+    --c-bg: #ffffff;
+    --c-deep: #f2f2f2;
+    --c-card: #efefef;
+    --c-text: #0b0d14;
+    --c-muted: #4a4f63;
+    --c-line: #d6d6dc;
+    --c-brand: #141a3e;
+    --c-brand-text: #141a3e;
+    --c-action: #f6c760;
+    --c-on-action: #0b0d14;
+    --c-decided-line: var(--c-action);
+    --radar-ring: 0.18;
+    --radar-axis: 0.12;
+    --radar-beam: 0.3;
   }
 }

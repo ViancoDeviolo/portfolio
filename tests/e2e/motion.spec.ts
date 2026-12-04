@@ -9,6 +9,17 @@ const interact = async (page: Page) => {
   await page.keyboard.press('Shift');
 };
 
+// Cor de um token já resolvida pelo navegador (rgb), para os testes valerem em qualquer tema.
+const token = (page: Page, name: string) =>
+  page.evaluate((n) => {
+    const el = document.createElement('i');
+    el.style.color = `var(${n})`;
+    document.body.append(el);
+    const c = getComputedStyle(el).color;
+    el.remove();
+    return c;
+  }, name);
+
 // Sem WebGL2 (ex.: navegador headless sem GL), o certo é o globo estático: o teste afirma esse caminho em vez de pular.
 const webgl2 = (page: Page) => page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
 
@@ -83,10 +94,10 @@ test('movimento reduzido: globo na cor da marca e molduras pontilhadas em --c-br
   test.skip(noWebgl(info.project.name));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await staysStatic(page);
-  await expect(page.locator('[data-hero] [data-globe-static]')).toHaveCSS('color', 'rgb(124, 58, 237)');
+  await expect(page.locator('[data-hero] [data-globe-static]')).toHaveCSS('color', await token(page, '--c-brand'));
   for (const f of await page.locator('[data-media-frame]').all()) {
     await expect(f).toHaveCSS('border-top-style', 'dotted');
-    await expect(f).toHaveCSS('border-top-color', 'rgb(124, 58, 237)');
+    await expect(f).toHaveCSS('border-top-color', await token(page, '--c-brand'));
   }
 });
 
@@ -174,7 +185,8 @@ test('a página escurece até o preto antes da tela 04, sem cobrir texto da 03',
   const [last, d, c] = [await box('#workflow .evolution'), await box('#workflow [data-dusk]'), await box('#contact')];
   expect(d.y).toBeGreaterThanOrEqual(last.y + last.height);
   expect(Math.abs(d.y + d.height - c.y)).toBeLessThan(1);
-  expect(await dusk.evaluate((e) => getComputedStyle(e).backgroundImage)).toMatch(/linear-gradient\(.*rgb\(6, 5, 9\)\)$/);
+  const bg = await dusk.evaluate((e) => getComputedStyle(e).backgroundImage);
+  expect(bg.startsWith('linear-gradient(') && bg.endsWith(`${await token(page, '--c-deep')})`)).toBe(true);
   // com a tabela à vista e a faixa entrando, o centro da tabela continua sendo a tabela
   await dusk.evaluate((e) => scrollTo({ top: scrollY + e.getBoundingClientRect().top - innerHeight / 2, behavior: 'instant' }));
   const hit = await page.locator('#workflow .evolution').evaluate((t) => {
@@ -183,4 +195,31 @@ test('a página escurece até o preto antes da tela 04, sem cobrir texto da 03',
     return t.contains(document.elementFromPoint(r.left + r.width / 2, y));
   });
   expect(hit).toBe(true);
+});
+
+const beam = (page: Page) => page.locator('[data-hero] [data-radar] .beam');
+
+test('radar gira em CSS', async ({ page }) => {
+  await page.goto('/');
+  await expect(beam(page)).toHaveCSS('animation-name', 'radar-sweep');
+  await expect(beam(page)).toHaveCSS('animation-duration', '8s');
+});
+
+test('radar parado com movimento reduzido', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const b = beam(page);
+  const name = await b.evaluate((el) => getComputedStyle(el).animationName);
+  const state = await b.evaluate((el) => getComputedStyle(el).animationPlayState);
+  expect(name === 'none' || state === 'paused').toBe(true);
+  const deg = await b.evaluate((el) => parseFloat(getComputedStyle(el).rotate));
+  expect(deg).toBeCloseTo(35, 0);
+});
+
+test('radar pausa fora da tela', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('[data-radar]')).not.toHaveAttribute('data-radar-paused', '');
+  await page.locator('#contact').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-radar]')).toHaveAttribute('data-radar-paused', '');
+  await expect(beam(page)).toHaveCSS('animation-play-state', 'paused');
 });
