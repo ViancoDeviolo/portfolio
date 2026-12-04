@@ -16,7 +16,7 @@
   --c-decided-line: transparent;
   --radar-ring: 0.35;
   --radar-axis: 0.25;
-  --radar-beam: 1;
+  --radar-beam: 0.55;
   --accent: var(--c-brand-text); /* cor do anel de foco */
   --header-h: 4.5rem; /* altura fixa do cabeçalho; também é o scroll-padding */
 

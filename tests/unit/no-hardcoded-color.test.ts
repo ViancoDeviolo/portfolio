@@ -11,7 +11,7 @@ const files = readdirSync('src', { recursive: true })
 
 // No CSS só o valor das declarações (entre ":" e ";"), para não pegar seletor de id.
 const cssHits = (css: string) =>
-  [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/:([^;{}]+);/g)].map((m) => m[1].trim()).filter((v) => COLOR.test(v));
+  [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/:([^;{}]+)(?=[;}])/g)].map((m) => m[1].trim()).filter((v) => COLOR.test(v));
 
 // No TS/TSX, hex em qualquer lugar (literal, template de shader ou comentário que documenta a cor), mais rgb()/hsl().
 const TS_COLOR = /(?<![\w-])#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/gi;

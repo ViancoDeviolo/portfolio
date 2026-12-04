@@ -107,6 +107,7 @@ test.describe('sistema claro', () => {
     await page.goto('/');
     await expect(html(page)).toHaveAttribute('data-theme', 'dark');
     await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('[data-radar]')).toBeHidden();
     // print.css tira os fundos e pinta tudo com --c-text: o texto sai no marinho-escuro do claro (#0b0d14), não no verde-claro do escuro.
     expect(await page.evaluate(() => getComputedStyle(document.body).color)).toBe('rgb(11, 13, 20)');
     // as linhas finas que sobram no papel (contorno do selo de status) saem no cinza #4a4f63, não no #d6d6dc que some
